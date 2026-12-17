@@ -1,2 +1,19 @@
-# mujahed-shallaldeh-lighting
-Arabic portfolio website for Mujahed Shallaldeh's decorative lighting and electrical services
+# مجاهد شلالدة — موقع الإنارة والتمديدات الكهربائية
+
+موقع تعريفي عربي باتجاه RTL، مبني كصفحة ثابتة واحدة ويُنشر عبر GitHub Pages.
+
+## إضافة صور معرض الأعمال
+
+أضف مجلدًا باسم `images` بجانب `index.html` ثم أضف صور المشاريع بالأسماء التالية:
+
+- `1.png` إلى `4.png` — تصاميم داخلية
+- `5.jpeg` و`6.jpeg` — لوحات كهربائية
+- `7.jpeg` إلى `9.jpeg` — إنارة وأسقف
+
+تظهر معاينة الملفات المضافة من زر «إضافة عمل للمعاينة» في المتصفح الحالي فقط؛ لن تُنشر للزوار الآخرين. لنشر صور جديدة للجميع، أضفها إلى المستودع وحدّث قائمة الأعمال في `index.html`.
+
+## النشر
+
+يُنشر الموقع من فرع `main` ومجلد الجذر باستخدام GitHub Pages. بعد تفعيل Pages، سيكون العنوان:
+
+https://msh-gif.github.io/mujahed-shallaldeh-lighting/
