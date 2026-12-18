@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="robots" content="noindex,nofollow">
+  <title>لوحة المالك | مجاهد شلالدة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { color-scheme: dark; }
+    body { font-family: 'Cairo', sans-serif; background: #0b0f17; color: #f3f4f6; }
+    .gold-gradient { background: linear-gradient(135deg,#f5d08a,#c8963e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .btn-gold { background: linear-gradient(135deg,#f5d08a,#c8963e); color: #0b0f17; }
+    .glass-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(10px); }
+    :focus-visible { outline: 2px solid #f5d08a; outline-offset: 3px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="border-b border-white/10 bg-[#0b0f17]/95">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+      <a href="./" class="flex items-center gap-3" aria-label="العودة للموقع">
+        <span class="btn-gold flex h-10 w-10 items-center justify-center rounded-xl text-lg font-extrabold">م</span>
+        <span><span class="block font-extrabold text-white">مجاهد شلالدة</span><span class="block text-xs text-amber-300/80">لوحة إدارة المعرض</span></span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href="./#gallery" class="rounded-lg bg-white/10 px-4 py-2 text-sm text-gray-200 transition hover:bg-white/20">عرض الموقع</a>
+        <button id="logout" type="button" class="hidden rounded-lg bg-white/10 px-4 py-2 text-sm text-gray-200 transition hover:bg-white/20">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-10 md:py-14">
+    <section id="setupNotice" class="glass-card mx-auto hidden max-w-xl rounded-2xl p-6 text-center">
+      <i class="fas fa-triangle-exclamation mb-4 text-3xl text-amber-300" aria-hidden="true"></i>
+      <h1 class="mb-2 text-2xl font-extrabold">إعداد Supabase مطلوب</h1>
+      <p class="mb-5 text-sm leading-7 text-gray-300">أكمل إعداد بيانات المشروع في ملف <code dir="ltr" class="text-amber-300">supabase-config.js</code> قبل استخدام لوحة التحكم.</p>
+      <a href="./" class="text-amber-300 underline">العودة إلى الموقع</a>
+    </section>
+
+    <section id="loginPanel" class="glass-card mx-auto hidden max-w-md rounded-3xl p-6 md:p-8">
+      <div class="mb-6 text-center">
+        <span class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-2xl text-amber-300"><i class="fas fa-lock" aria-hidden="true"></i></span>
+        <h1 class="mb-2 text-2xl font-extrabold">دخول المالك</h1>
+        <p class="text-sm text-gray-400">سجّل الدخول لإدارة الصور المنشورة في الموقع.</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div><label for="email" class="mb-1 block text-sm text-gray-300">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white outline-none focus:border-amber-400"></div>
+        <div><label for="password" class="mb-1 block text-sm text-gray-300">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white outline-none focus:border-amber-400"></div>
+        <p id="loginError" class="hidden text-sm text-red-300" role="alert"></p>
+        <button id="loginButton" type="submit" class="btn-gold w-full rounded-xl py-3 font-bold transition hover:brightness-110">تسجيل الدخول</button>
+      </form>
+    </section>
+
+    <section id="adminPanel" class="hidden">
+      <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div><p class="mb-2 text-sm font-semibold text-amber-300">إدارة المحتوى</p><h1 class="text-3xl font-extrabold md:text-4xl">لوحة المالك</h1><p class="mt-2 text-sm text-gray-400">أضف صور الأعمال أو احذفها؛ التغييرات تُحفظ وتظهر لزوار الموقع.</p></div>
+        <p id="ownerEmail" class="text-sm text-gray-400"></p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <section class="glass-card h-fit rounded-2xl p-6">
+          <h2 class="mb-2 text-xl font-bold"><i class="fas fa-plus ml-2 text-amber-300" aria-hidden="true"></i>إضافة عمل جديد</h2>
+          <p class="mb-6 text-xs leading-relaxed text-gray-400">تُخزَّن الصورة في Supabase Storage وتظهر في معرض الموقع. الصيغ المدعومة: JPG وPNG وWebP، بحد أقصى 8 ميغابايت.</p>
+          <form id="uploadForm" class="space-y-4">
+            <div><label for="title" class="mb-1 block text-sm text-gray-300">عنوان العمل</label><input id="title" type="text" required maxlength="100" class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white outline-none focus:border-amber-400"></div>
+            <div><label for="category" class="mb-1 block text-sm text-gray-300">التصنيف</label><select id="category" class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-3 text-white outline-none focus:border-amber-400"><option value="lighting">إنارة وأسقف</option><option value="electrical">لوحات كهرباء</option><option value="interior">تصاميم داخلية</option></select></div>
+            <div><label for="image" class="mb-1 block text-sm text-gray-300">صورة العمل</label><input id="image" type="file" accept="image/jpeg,image/png,image/webp" required class="w-full text-sm text-gray-300 file:ml-3 file:rounded-lg file:border-0 file:bg-amber-500 file:px-4 file:py-2 file:font-bold file:text-black"></div>
+            <p id="uploadError" class="hidden text-sm text-red-300" role="alert"></p>
+            <button id="uploadButton" type="submit" class="btn-gold w-full rounded-xl py-3 font-bold transition hover:brightness-110">حفظ ونشر العمل</button>
+          </form>
+        </section>
+
+        <section class="glass-card rounded-2xl p-6">
+          <div class="mb-5 flex items-center justify-between gap-3">
+            <div><h2 class="text-xl font-bold">الأعمال المنشورة</h2><p id="workCount" class="mt-1 text-xs text-gray-400"></p></div>
+            <button id="refresh" type="button" class="rounded-lg bg-white/10 px-3 py-2 text-sm text-gray-200 transition hover:bg-white/20"><i class="fas fa-rotate ml-1" aria-hidden="true"></i>تحديث</button>
+          </div>
+          <p id="status" class="mb-4 text-sm text-gray-400" role="status" aria-live="polite"></p>
+          <div id="workList" class="grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    const config = window.SUPABASE_CONFIG;
+    const loginPanel = document.getElementById('loginPanel');
+    const adminPanel = document.getElementById('adminPanel');
+    const setupNotice = document.getElementById('setupNotice');
+    const status = document.getElementById('status');
+    const workList = document.getElementById('workList');
+    let client;
+    let owner = false;
+    let works = [];
+
+    function showError(id, message) {
+      const element = document.getElementById(id);
+      element.textContent = message;
+      element.classList.toggle('hidden', !message);
+    }
+
+    function setStatus(message, isError = false) {
+      status.textContent = message;
+      status.classList.toggle('text-red-300', isError);
+      status.classList.toggle('text-gray-400', !isError);
+    }
+
+    function publicImageUrl(path) {
+      return client.storage.from('gallery').getPublicUrl(path).data.publicUrl;
+    }
+
+    function renderWorks() {
+      workList.replaceChildren();
+      document.getElementById('workCount').textContent = `${works.length} عمل`;
+      if (!works.length) {
+        setStatus('لا توجد أعمال منشورة بعد. أضف أول صورة من النموذج.');
+        return;
+      }
+      setStatus('');
+      for (const work of works) {
+        const card = document.createElement('article');
+        card.className = 'overflow-hidden rounded-xl border border-white/10 bg-black/20';
+        const image = document.createElement('img');
+        image.src = publicImageUrl(work.image_path);
+        image.alt = work.title;
+        image.loading = 'lazy';
+        image.className = 'h-44 w-full bg-black/30 object-cover';
+        image.addEventListener('error', () => {
+          image.alt = 'تعذر تحميل الصورة';
+          image.classList.add('opacity-30');
+        }, { once: true });
+        const details = document.createElement('div');
+        details.className = 'flex items-center justify-between gap-3 p-3';
+        const text = document.createElement('div');
+        text.className = 'min-w-0';
+        const title = document.createElement('h3');
+        title.className = 'truncate text-sm font-bold';
+        title.textContent = work.title;
+        const category = document.createElement('p');
+        category.className = 'mt-1 text-xs text-gray-400';
+        category.textContent = { lighting: 'إنارة وأسقف', electrical: 'لوحات كهرباء', interior: 'تصاميم داخلية' }[work.category] || work.category;
+        text.append(title, category);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'shrink-0 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300 transition hover:bg-red-500/20';
+        remove.innerHTML = '<i class="fas fa-trash ml-1" aria-hidden="true"></i>حذف';
+        remove.setAttribute('aria-label', `حذف ${work.title}`);
+        remove.addEventListener('click', () => { void deleteWork(work, remove); });
+        details.append(text, remove);
+        card.append(image, details);
+        workList.append(card);
+      }
+    }
+
+    async function loadWorks() {
+      setStatus('جارٍ تحميل الأعمال...');
+      const { data, error } = await client
+        .from('gallery')
+        .select('id,title,category,image_path,created_at')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      works = data;
+      renderWorks();
+    }
+
+    async function verifyOwner(user) {
+      owner = false;
+      if (user) {
+        const { data, error } = await client
+          .from('site_admins')
+          .select('user_id')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (error) throw error;
+        owner = Boolean(data);
+      }
+      loginPanel.classList.toggle('hidden', owner);
+      adminPanel.classList.toggle('hidden', !owner);
+      document.getElementById('logout').classList.toggle('hidden', !user);
+      if (owner) {
+        document.getElementById('ownerEmail').textContent = user.email || '';
+        await loadWorks();
+      } else {
+        works = [];
+        workList.replaceChildren();
+      }
+    }
+
+    async function deleteWork(work, button) {
+      if (!owner || !window.confirm(`هل تريد حذف «${work.title}» نهائيًا؟`)) return;
+      button.disabled = true;
+      const { error: rowError } = await client.from('gallery').delete().eq('id', work.id);
+      if (rowError) {
+        setStatus(`تعذر حذف العمل: ${rowError.message}`, true);
+        button.disabled = false;
+        return;
+      }
+      const { error: storageError } = await client.storage.from('gallery').remove([work.image_path]);
+      try {
+        await loadWorks();
+      } catch (error) {
+        setStatus(`حُذف سجل العمل، لكن تعذر تحديث القائمة: ${error.message}`, true);
+        return;
+      }
+      if (storageError) setStatus(`حُذف العمل، لكن تعذر حذف الصورة من التخزين: ${storageError.message}`, true);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('loginButton');
+      button.disabled = true;
+      showError('loginError', '');
+      try {
+        const { data, error } = await client.auth.signInWithPassword({
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value
+        });
+        if (error) throw error;
+        await verifyOwner(data.user);
+        if (!owner) {
+          const { error: signOutError } = await client.auth.signOut();
+          if (signOutError) throw signOutError;
+          throw new Error('هذا الحساب غير مخوّل لإدارة الموقع.');
+        }
+        event.currentTarget.reset();
+      } catch (error) {
+        showError('loginError', error.message || 'تعذر تسجيل الدخول.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('logout').addEventListener('click', async () => {
+      const { error } = await client.auth.signOut();
+      if (error) {
+        setStatus(`تعذر تسجيل الخروج: ${error.message}`, true);
+        return;
+      }
+      await verifyOwner(null);
+    });
+
+    document.getElementById('refresh').addEventListener('click', async () => {
+      try {
+        await loadWorks();
+      } catch (error) {
+        setStatus(`تعذر تحميل الأعمال: ${error.message}`, true);
+      }
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('uploadButton');
+      const file = document.getElementById('image').files[0];
+      const title = document.getElementById('title').value.trim();
+      const category = document.getElementById('category').value;
+      showError('uploadError', '');
+      if (!owner) {
+        showError('uploadError', 'سجّل الدخول بحساب المالك أولاً.');
+        return;
+      }
+      if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        showError('uploadError', 'اختر صورة بصيغة JPG أو PNG أو WebP.');
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        showError('uploadError', 'حجم الصورة يتجاوز الحد الأقصى وهو 8 ميغابايت.');
+        return;
+      }
+      button.disabled = true;
+      try {
+        const extension = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp';
+        const path = `${crypto.randomUUID()}.${extension}`;
+        const { error: storageError } = await client.storage
+          .from('gallery')
+          .upload(path, file, { contentType: file.type, cacheControl: '3600', upsert: false });
+        if (storageError) throw storageError;
+        const { error: insertError } = await client.from('gallery').insert({
+          title,
+          category,
+          image_path: path
+        });
+        if (insertError) {
+          const { error: cleanupError } = await client.storage.from('gallery').remove([path]);
+          throw new Error(cleanupError
+            ? `${insertError.message} وتعذر تنظيف الصورة المرفوعة: ${cleanupError.message}`
+            : insertError.message);
+        }
+        await loadWorks();
+        event.currentTarget.reset();
+      } catch (error) {
+        showError('uploadError', `تعذر حفظ العمل: ${error.message || 'حدث خطأ غير معروف.'}`);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function initialize() {
+      if (!window.supabase?.createClient || !config?.url || !config?.anonKey ||
+          config.url.includes('YOUR-PROJECT') || config.anonKey.includes('YOUR_SUPABASE')) {
+        setupNotice.classList.remove('hidden');
+        return;
+      }
+      client = window.supabase.createClient(config.url, config.anonKey);
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        await verifyOwner(data.session?.user ?? null);
+      } catch (error) {
+        loginPanel.classList.remove('hidden');
+        showError('loginError', `تعذر الاتصال بـ Supabase: ${error.message}`);
+      }
+      client.auth.onAuthStateChange((_event, session) => {
+        window.setTimeout(() => {
+          void verifyOwner(session?.user ?? null).catch(error => {
+            setStatus(`تعذر التحقق من صلاحية المالك: ${error.message}`, true);
+          });
+        }, 0);
+      });
+    }
+
+    void initialize();
+  </script>
+</body>
+</html>
