@@ -79,9 +79,14 @@
         </div>
       </div>
       <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs leading-relaxed text-gray-500">لإظهار صور مشاريعك، أضف الملفات إلى مجلد <code dir="ltr" class="text-amber-300">images</code> كما هو موضح في ملف README.</p>
-        <button id="openAddWork" type="button" class="flex items-center justify-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/20 px-5 py-2.5 text-sm font-bold text-amber-300 transition hover:bg-amber-500/30"><i class="fas fa-plus" aria-hidden="true"></i>إضافة عمل للمعاينة</button>
+        <p class="text-xs leading-relaxed text-gray-500">صور المشاريع المنشورة محفوظة على الإنترنت، ويمكن للمالك فقط إضافة الأعمال أو حذفها.</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="openLogin" type="button" class="hidden items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"><i class="fas fa-lock" aria-hidden="true"></i>دخول المالك</button>
+          <button id="logout" type="button" class="hidden items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">تسجيل الخروج</button>
+          <button id="openUpload" type="button" class="hidden items-center justify-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/20 px-5 py-2.5 text-sm font-bold text-amber-300 transition hover:bg-amber-500/30"><i class="fas fa-plus" aria-hidden="true"></i>إضافة عمل</button>
+        </div>
       </div>
+      <p id="galleryStatus" class="mb-5 text-center text-sm text-gray-400" role="status" aria-live="polite"></p>
       <div id="portfolioGrid" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite"></div>
     </section>
 
@@ -110,38 +115,62 @@
     <div class="relative w-full max-w-4xl"><button id="closeLightbox" type="button" aria-label="إغلاق" class="absolute -top-10 left-0 text-2xl text-white hover:text-amber-300"><i class="fas fa-times" aria-hidden="true"></i></button><img id="lightboxImg" src="" alt="" class="max-h-[80vh] w-full rounded-xl border border-white/10 object-contain"><div class="mt-4 flex items-center justify-between gap-4 text-white"><h2 id="lightboxTitle" class="text-lg font-bold"></h2><a id="lightboxWa" href="https://wa.me/9720568290806" target="_blank" rel="noopener noreferrer" class="flex shrink-0 items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold hover:bg-emerald-500"><i class="fab fa-whatsapp" aria-hidden="true"></i>اطلب عملاً مشابهاً</a></div></div>
   </div>
 
-  <div id="addWorkModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-labelledby="addWorkTitle">
-    <div class="glass-card w-full max-w-md rounded-2xl border border-white/15 bg-[#111827] p-6"><div class="mb-4 flex items-center justify-between"><h2 id="addWorkTitle" class="text-lg font-bold">إضافة عمل للمعاينة</h2><button id="closeAddWork" type="button" aria-label="إغلاق" class="text-gray-400 hover:text-white"><i class="fas fa-times" aria-hidden="true"></i></button></div><p class="mb-4 text-xs leading-relaxed text-gray-400">هذه المعاينة مؤقتة وتظهر في متصفحك فقط؛ لإضافة صور منشورة للجميع، أضفها إلى مجلد images في المستودع.</p>
-      <form id="addWorkForm" class="space-y-4"><label for="newWorkTitle" class="sr-only">عنوان العمل</label><input id="newWorkTitle" type="text" required maxlength="100" placeholder="عنوان العمل" class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400"><label for="newWorkCategory" class="sr-only">تصنيف العمل</label><select id="newWorkCategory" class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-2.5 text-white outline-none"><option value="lighting">إنارة وأسقف</option><option value="electrical">لوحات كهرباء</option><option value="interior">تصاميم داخلية</option></select><label for="newWorkImage" class="sr-only">صورة العمل</label><input id="newWorkImage" type="file" accept="image/*" required class="w-full text-sm text-gray-300 file:ml-3 file:rounded-lg file:border-0 file:bg-amber-500 file:px-4 file:py-2 file:font-bold file:text-black"><button type="submit" class="btn-gold w-full rounded-xl py-2.5 font-bold">إضافة للمعاينة</button></form>
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="glass-card w-full max-w-md rounded-2xl border border-white/15 bg-[#111827] p-6"><div class="mb-4 flex items-center justify-between"><h2 id="loginTitle" class="text-lg font-bold">دخول المالك</h2><button id="closeLogin" type="button" aria-label="إغلاق" class="text-gray-400 hover:text-white"><i class="fas fa-times" aria-hidden="true"></i></button></div>
+      <form id="loginForm" class="space-y-4"><div><label for="ownerEmail" class="mb-1 block text-sm text-gray-300">البريد الإلكتروني</label><input id="ownerEmail" type="email" autocomplete="username" required class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400"></div><div><label for="ownerPassword" class="mb-1 block text-sm text-gray-300">كلمة المرور</label><input id="ownerPassword" type="password" autocomplete="current-password" required class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400"></div><p id="loginError" class="hidden text-sm text-red-300" role="alert"></p><button id="loginSubmit" type="submit" class="btn-gold w-full rounded-xl py-2.5 font-bold">تسجيل الدخول</button></form>
     </div>
   </div>
 
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+    <div class="glass-card w-full max-w-md rounded-2xl border border-white/15 bg-[#111827] p-6"><div class="mb-4 flex items-center justify-between"><h2 id="uploadTitle" class="text-lg font-bold">إضافة عمل جديد</h2><button id="closeUpload" type="button" aria-label="إغلاق" class="text-gray-400 hover:text-white"><i class="fas fa-times" aria-hidden="true"></i></button></div><p class="mb-4 text-xs leading-relaxed text-gray-400">سيتم حفظ الصورة والعمل على الموقع ليظهرا لجميع الزوار. الحد الأقصى لحجم الصورة 8 ميغابايت.</p>
+      <form id="uploadForm" class="space-y-4"><div><label for="workTitle" class="mb-1 block text-sm text-gray-300">عنوان العمل</label><input id="workTitle" type="text" required maxlength="100" class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400"></div><div><label for="workCategory" class="mb-1 block text-sm text-gray-300">التصنيف</label><select id="workCategory" class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-2.5 text-white outline-none"><option value="lighting">إنارة وأسقف</option><option value="electrical">لوحات كهرباء</option><option value="interior">تصاميم داخلية</option></select></div><div><label for="workImage" class="mb-1 block text-sm text-gray-300">صورة العمل</label><input id="workImage" type="file" accept="image/jpeg,image/png,image/webp" required class="w-full text-sm text-gray-300 file:ml-3 file:rounded-lg file:border-0 file:bg-amber-500 file:px-4 file:py-2 file:font-bold file:text-black"></div><p id="uploadError" class="hidden text-sm text-red-300" role="alert"></p><button id="uploadSubmit" type="submit" class="btn-gold w-full rounded-xl py-2.5 font-bold">حفظ ونشر العمل</button></form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
   <script>
     const PHONE = '+9720568290806';
     const WA_NUMBER = '9720568290806';
-    const works = [
-      { title: 'إنارة سقف وغرفة نوم مودرن', category: 'interior', image: 'images/1.png' },
-      { title: 'مدخل رخام مع إنارة مخفية وشعار', category: 'interior', image: 'images/2.png' },
-      { title: 'تصميم إنارة مكتب استقبال', category: 'interior', image: 'images/3.png' },
-      { title: 'صالة معيشة بخطوط ليد بروفايل', category: 'interior', image: 'images/4.png' },
-      { title: 'تجميع وترتيب لوحة قواطع Hager', category: 'electrical', image: 'images/5.jpeg' },
-      { title: 'لوحة توزيع كهرباء Siemens', category: 'electrical', image: 'images/6.jpeg' },
-      { title: 'تصميم هندسي ليد بروفايل في السقف', category: 'lighting', image: 'images/7.jpeg' },
-      { title: 'إنارة خطية متقاطعة مع سبوت لايت', category: 'lighting', image: 'images/8.jpeg' },
-      { title: 'إنارة جدارية ديكورية وسقف ليد', category: 'lighting', image: 'images/9.jpeg' }
-    ];
     const grid = document.getElementById('portfolioGrid');
     const lightbox = document.getElementById('lightbox');
-    const modal = document.getElementById('addWorkModal');
+    const loginModal = document.getElementById('loginModal');
+    const uploadModal = document.getElementById('uploadModal');
+    const galleryStatus = document.getElementById('galleryStatus');
+    const works = [];
+    let supabaseClient = null;
+    let isOwner = false;
     let activeFilter = 'all';
 
     function makeWhatsAppLink(text) {
       return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
     }
 
+    function setGalleryStatus(message, isError = false) {
+      galleryStatus.textContent = message;
+      galleryStatus.classList.toggle('text-red-300', isError);
+      galleryStatus.classList.toggle('text-gray-400', !isError);
+    }
+
+    function setModalError(id, message) {
+      const element = document.getElementById(id);
+      element.textContent = message;
+      element.classList.toggle('hidden', !message);
+    }
+
+    function imageUrl(path) {
+      const { data } = supabaseClient.storage.from('gallery').getPublicUrl(path);
+      return data.publicUrl;
+    }
+
     function renderGallery() {
       grid.replaceChildren();
       const filtered = activeFilter === 'all' ? works : works.filter(work => work.category === activeFilter);
+      if (!filtered.length) {
+        setGalleryStatus(works.length ? 'لا توجد أعمال في هذا التصنيف.' : 'لا توجد صور منشورة في المعرض حتى الآن.');
+        return;
+      }
+      setGalleryStatus('');
       filtered.forEach(work => {
         const card = document.createElement('article');
         card.className = 'glass-card group overflow-hidden rounded-2xl transition hover:border-amber-400/40';
@@ -150,27 +179,27 @@
         imageArea.className = 'project-placeholder relative flex h-64 w-full items-center justify-center overflow-hidden text-center';
         imageArea.setAttribute('aria-label', `عرض ${work.title}`);
         const image = document.createElement('img');
-        image.src = work.image;
+        image.src = imageUrl(work.image_path);
         image.alt = work.title;
         image.loading = 'lazy';
         image.className = 'absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105';
         image.addEventListener('error', () => {
           image.remove();
           const placeholder = document.createElement('span');
-          placeholder.className = 'relative z-10 flex flex-col items-center gap-3 px-4 text-amber-200/80';
+          placeholder.className = 'project-placeholder relative z-10 flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-amber-200/80';
           const icon = document.createElement('i');
           icon.className = work.category === 'electrical' ? 'fas fa-bolt text-4xl' : 'fas fa-lightbulb text-4xl';
           icon.setAttribute('aria-hidden', 'true');
           const note = document.createElement('span');
           note.className = 'text-xs text-gray-400';
-          note.textContent = 'أضف صورة المشروع إلى مجلد images';
+          note.textContent = 'تعذر تحميل الصورة';
           placeholder.append(icon, note);
           imageArea.append(placeholder);
         }, { once: true });
         imageArea.append(image);
         imageArea.addEventListener('click', () => {
           const fullImage = document.getElementById('lightboxImg');
-          fullImage.src = work.image;
+          fullImage.src = imageUrl(work.image_path);
           fullImage.alt = work.title;
           document.getElementById('lightboxTitle').textContent = work.title;
           document.getElementById('lightboxWa').href = makeWhatsAppLink(`مرحباً مجاهد، أريد طلب عمل مشابه لـ: ${work.title}`);
@@ -181,7 +210,7 @@
         const details = document.createElement('div');
         details.className = 'flex items-center justify-between gap-3 p-4';
         const title = document.createElement('h3');
-        title.className = 'text-sm font-bold text-white';
+        title.className = 'min-w-0 text-sm font-bold text-white';
         title.textContent = work.title;
         const inquiry = document.createElement('a');
         inquiry.href = makeWhatsAppLink(`مرحباً، أعجبني هذا العمل وأريد الاستفسار عنه: ${work.title}`);
@@ -192,9 +221,69 @@
         inquiry.setAttribute('aria-label', `استفسر عن ${work.title} عبر واتساب`);
         inquiry.innerHTML = '<i class="fab fa-whatsapp" aria-hidden="true"></i>';
         details.append(title, inquiry);
+        if (isOwner) {
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'shrink-0 text-sm text-red-300 hover:text-red-200';
+          remove.textContent = 'حذف';
+          remove.setAttribute('aria-label', `حذف ${work.title}`);
+          remove.addEventListener('click', () => { void deleteWork(work); });
+          details.append(remove);
+        }
         card.append(imageArea, details);
         grid.append(card);
       });
+    }
+
+    async function loadWorks() {
+      setGalleryStatus('جارٍ تحميل الأعمال...');
+      const { data, error } = await supabaseClient
+        .from('gallery')
+        .select('id,title,category,image_path,created_at')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      works.splice(0, works.length, ...data);
+      renderGallery();
+    }
+
+    async function updateOwnerState(user) {
+      const loginButton = document.getElementById('openLogin');
+      const uploadButton = document.getElementById('openUpload');
+      const logoutButton = document.getElementById('logout');
+      isOwner = false;
+      if (user) {
+        const { data, error } = await supabaseClient
+          .from('site_admins')
+          .select('user_id')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (error) throw error;
+        isOwner = Boolean(data);
+      }
+      loginButton.classList.toggle('hidden', isOwner);
+      loginButton.classList.toggle('flex', !isOwner);
+      uploadButton.classList.toggle('hidden', !isOwner);
+      uploadButton.classList.toggle('flex', isOwner);
+      logoutButton.classList.toggle('hidden', !user);
+      logoutButton.classList.toggle('flex', Boolean(user));
+      renderGallery();
+    }
+
+    async function deleteWork(work) {
+      if (!isOwner || !window.confirm(`هل تريد حذف «${work.title}»؟`)) return;
+      const { error: rowError } = await supabaseClient.from('gallery').delete().eq('id', work.id);
+      if (rowError) {
+        setGalleryStatus(`تعذر حذف العمل: ${rowError.message}`, true);
+        return;
+      }
+      const { error: imageError } = await supabaseClient.storage.from('gallery').remove([work.image_path]);
+      try {
+        await loadWorks();
+      } catch (error) {
+        setGalleryStatus(`تعذر تحديث المعرض: ${error.message}`, true);
+        return;
+      }
+      if (imageError) setGalleryStatus(`حُذف العمل، لكن تعذر حذف ملف الصورة من التخزين: ${imageError.message}`, true);
     }
 
     document.querySelectorAll('.filter-btn').forEach(button => button.addEventListener('click', () => {
@@ -214,16 +303,114 @@
       dialog.classList.add('hidden');
       dialog.classList.remove('flex');
     }
-    document.getElementById('openAddWork').addEventListener('click', () => {
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('newWorkTitle').focus();
+    function openDialog(dialog, focusTarget) {
+      dialog.classList.remove('hidden');
+      dialog.classList.add('flex');
+      document.getElementById(focusTarget).focus();
+    }
+    document.getElementById('openLogin').addEventListener('click', () => {
+      setModalError('loginError', '');
+      openDialog(loginModal, 'ownerEmail');
     });
-    document.getElementById('closeAddWork').addEventListener('click', () => closeDialog(modal));
+    document.getElementById('openUpload').addEventListener('click', () => {
+      setModalError('uploadError', '');
+      openDialog(uploadModal, 'workTitle');
+    });
+    document.getElementById('closeLogin').addEventListener('click', () => closeDialog(loginModal));
+    document.getElementById('closeUpload').addEventListener('click', () => closeDialog(uploadModal));
     document.getElementById('closeLightbox').addEventListener('click', () => closeDialog(lightbox));
     lightbox.addEventListener('click', event => { if (event.target === lightbox) closeDialog(lightbox); });
+    loginModal.addEventListener('click', event => { if (event.target === loginModal) closeDialog(loginModal); });
+    uploadModal.addEventListener('click', event => { if (event.target === uploadModal) closeDialog(uploadModal); });
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { closeDialog(lightbox); closeDialog(modal); }
+      if (event.key === 'Escape') {
+        closeDialog(lightbox);
+        closeDialog(loginModal);
+        closeDialog(uploadModal);
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('loginSubmit');
+      button.disabled = true;
+      setModalError('loginError', '');
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: document.getElementById('ownerEmail').value.trim(),
+          password: document.getElementById('ownerPassword').value
+        });
+        if (error) throw error;
+        await updateOwnerState(data.user);
+        if (!isOwner) {
+          await supabaseClient.auth.signOut();
+          throw new Error('هذا الحساب غير مخوّل لإدارة الموقع.');
+        }
+        closeDialog(loginModal);
+        event.currentTarget.reset();
+      } catch (error) {
+        setModalError('loginError', error.message || 'تعذر تسجيل الدخول.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('logout').addEventListener('click', async () => {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        setGalleryStatus(`تعذر تسجيل الخروج: ${error.message}`, true);
+        return;
+      }
+      isOwner = false;
+      await updateOwnerState(null);
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('uploadSubmit');
+      const file = document.getElementById('workImage').files[0];
+      const title = document.getElementById('workTitle').value.trim();
+      const category = document.getElementById('workCategory').value;
+      setModalError('uploadError', '');
+      if (!isOwner) {
+        setModalError('uploadError', 'سجّل الدخول بحساب المالك أولاً.');
+        return;
+      }
+      if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        setModalError('uploadError', 'اختر صورة بصيغة JPG أو PNG أو WebP.');
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        setModalError('uploadError', 'حجم الصورة يتجاوز الحد الأقصى وهو 8 ميغابايت.');
+        return;
+      }
+      button.disabled = true;
+      try {
+        const extension = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp';
+        const path = `${crypto.randomUUID()}.${extension}`;
+        const { error: uploadError } = await supabaseClient.storage
+          .from('gallery')
+          .upload(path, file, { contentType: file.type, cacheControl: '3600', upsert: false });
+        if (uploadError) throw uploadError;
+        const { error: insertError } = await supabaseClient.from('gallery').insert({
+          title,
+          category,
+          image_path: path
+        });
+        if (insertError) {
+          const { error: cleanupError } = await supabaseClient.storage.from('gallery').remove([path]);
+          throw new Error(cleanupError
+            ? `${insertError.message} وتعذر تنظيف الصورة المرفوعة: ${cleanupError.message}`
+            : insertError.message);
+        }
+        await loadWorks();
+        closeDialog(uploadModal);
+        event.currentTarget.reset();
+      } catch (error) {
+        setModalError('uploadError', `تعذر حفظ العمل: ${error.message || 'حدث خطأ غير معروف.'}`);
+      } finally {
+        button.disabled = false;
+      }
     });
 
     document.getElementById('copyPhone').addEventListener('click', async event => {
@@ -244,25 +431,34 @@
       const text = `مرحباً مجاهد،\nالاسم: ${name}\nالخدمة المطلوبة: ${service}\nالتفاصيل: ${message}`;
       window.open(makeWhatsAppLink(text), '_blank', 'noopener,noreferrer');
     });
-    document.getElementById('addWorkForm').addEventListener('submit', event => {
-      event.preventDefault();
-      const file = document.getElementById('newWorkImage').files[0];
-      if (!file) return;
-      const title = document.getElementById('newWorkTitle').value.trim();
-      const category = document.getElementById('newWorkCategory').value;
-      const reader = new FileReader();
-      reader.addEventListener('load', () => {
-        works.unshift({ title, category, image: reader.result });
-        renderGallery();
-        closeDialog(modal);
-        event.currentTarget.reset();
-      }, { once: true });
-      reader.addEventListener('error', () => window.alert('تعذرت قراءة الصورة. يرجى اختيار ملف آخر.'), { once: true });
-      reader.readAsDataURL(file);
-    });
 
     document.getElementById('year').textContent = new Date().getFullYear();
-    renderGallery();
+    async function initialize() {
+      const config = window.SUPABASE_CONFIG;
+      if (!window.supabase?.createClient || !config?.url || !config?.anonKey ||
+          config.url.includes('YOUR-PROJECT') || config.anonKey.includes('YOUR_SUPABASE')) {
+        document.getElementById('openLogin').classList.add('hidden');
+        setGalleryStatus('المعرض يحتاج إلى إعداد قاعدة البيانات. راجع ملف README في المستودع.', true);
+        return;
+      }
+      supabaseClient = window.supabase.createClient(config.url, config.anonKey);
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        await updateOwnerState(data.session?.user ?? null);
+        await loadWorks();
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          window.setTimeout(() => {
+            void updateOwnerState(session?.user ?? null).catch(error => {
+              setGalleryStatus(`تعذر التحقق من صلاحية الحساب: ${error.message}`, true);
+            });
+          }, 0);
+        });
+      } catch (error) {
+        setGalleryStatus(`تعذر الاتصال بمعرض الأعمال: ${error.message}`, true);
+      }
+    }
+    void initialize();
   </script>
 </body>
 </html>
