@@ -11,7 +11,7 @@
 
    ```sql
    insert into public.site_admins (user_id)
-   values ('-8ab4a5f3-795c-409e-8d0f-486be533affd');
+   values ('8ab4a5f3-795c-409e-8d0f-486be533affd');
    ```
 
    لا تفعّل التسجيل العام للمستخدمين. أنشئ حساب المالك من لوحة Supabase فقط.
