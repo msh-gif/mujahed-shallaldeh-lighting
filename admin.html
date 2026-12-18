@@ -93,7 +93,7 @@
           <form id="categoryForm" class="mb-5 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <input id="categoryName" type="text" required maxlength="50" placeholder="اسم التصنيف" class="rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400">
             <input id="categorySlug" type="text" required maxlength="50" pattern="[a-z0-9_-]+" placeholder="المفتاح: interior_2" dir="ltr" class="rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400">
-            <button id="categorySubmit" type="submit" class="rounded-xl bg-amber-500 px-4 py-2.5 font-bold text-black">إنشاء التصنيف والأيقونة</button>
+            <button id="categorySubmit" type="submit" class="rounded-xl bg-amber-500 px-4 py-2.5 font-bold text-black">إضافة التصنيف</button>
           </form>
           <p id="categoryStatus" class="mb-3 text-sm text-gray-400" role="status" aria-live="polite"></p>
           <div id="categoryList" class="space-y-2"></div>
@@ -184,6 +184,34 @@
     function createUniqueId() {
       if (window.crypto?.randomUUID) return window.crypto.randomUUID();
       return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    }
+
+    function suggestCategoryIcon(name, slug) {
+      const text = `${name} ${slug}`.toLowerCase();
+      const rules = [
+        [['كهرب', 'elect', 'power', 'لوح'], 'fa-bolt'],
+        [['فيش', 'سلك', 'plug', 'تمديد'], 'fa-plug'],
+        [['مصباح', 'إنار', 'اضاء', 'light', 'ضوء'], 'fa-lightbulb'],
+        [['منزل', 'home', 'بيت', 'غرف'], 'fa-house'],
+        [['مكتب', 'building', 'شركة'], 'fa-building'],
+        [['اثاث', 'أثاث', 'couch', 'ديكور'], 'fa-couch'],
+        [['مكيف', 'تكييف', 'fan', 'cool'], 'fa-snowflake'],
+        [['شمس', 'حديق', 'طاقة', 'solar', 'sun'], 'fa-sun'],
+        [['أمن', 'سلام', 'shield', 'حما'], 'fa-shield-halved'],
+        [['صيانة', 'repair', 'fix', 'wrench'], 'fa-screwdriver-wrench'],
+        [['ماء', 'سباك', 'water', 'droplet'], 'fa-droplet'],
+        [['كامير', 'camera', 'مراقب'], 'fa-camera'],
+        [['باب', 'door'], 'fa-door-open'],
+        [['دهان', 'طلاء', 'paint'], 'fa-paint-roller'],
+        [['طوارئ', 'حريق', 'fire'], 'fa-fire']
+      ];
+      for (const [keywords, icon] of rules) {
+        if (keywords.some(keyword => text.includes(keyword))) return icon;
+      }
+      const fallbackIcons = ['fa-lightbulb', 'fa-bolt', 'fa-house', 'fa-building', 'fa-couch', 'fa-camera'];
+      let hash = 0;
+      for (const character of text) hash = ((hash * 31) + character.charCodeAt(0)) >>> 0;
+      return fallbackIcons[hash % fallbackIcons.length];
     }
 
     function publicImageUrl(path) {
@@ -406,30 +434,26 @@
       if (!name || !slug) return;
       const button = document.getElementById('categorySubmit');
       button.disabled = true;
-      statusElement.textContent = 'ينشئ الذكاء الاصطناعي أيقونة مناسبة...';
+      statusElement.textContent = 'جارٍ إضافة التصنيف وأيقونته...';
       statusElement.className = 'mb-3 text-sm text-gray-400';
       try {
-        const { data: iconResult, error: iconError } = await client.functions.invoke(
-          'generate-category-icon',
-          { body: { name } }
-        );
-        if (iconError) throw iconError;
+        const icon = suggestCategoryIcon(name, slug);
         const { error: insertError } = await client
           .from('gallery_categories')
           .insert({
             name,
             slug,
-            icon: iconResult.icon,
+            icon,
             sort_order: categories.length + 1,
             active: true
           });
         if (insertError) throw insertError;
         event.currentTarget.reset();
         await loadCategories();
-        statusElement.textContent = 'تم إنشاء التصنيف وأيقونته وإضافته إلى الخدمات ونموذج التواصل.';
+        statusElement.textContent = 'تمت إضافة التصنيف وأيقونته إلى الخدمات ونموذج التواصل.';
         statusElement.className = 'mb-3 text-sm text-gray-400';
       } catch (error) {
-        statusElement.textContent = `تعذر إنشاء التصنيف: ${error.message || 'تحقق من إعداد دالة Gemini في Supabase.'}`;
+        statusElement.textContent = `تعذر إضافة التصنيف: ${error.message || 'حدث خطأ غير معروف.'}`;
         statusElement.className = 'mb-3 text-sm text-red-300';
       } finally {
         button.disabled = false;

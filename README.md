@@ -41,17 +41,6 @@
 
 تظهر التصنيفات النشطة التي تضيفها في لوحة المالك تلقائيًا ضمن خيارات «نوع الخدمة المطلوبة» في نموذج التواصل، ويُرسل اسم التصنيف المختار في رسالة واتساب.
 
-## إعداد أيقونات التصنيفات بالذكاء الاصطناعي
-
-يستخدم الموقع Google Gemini من خلال Supabase Edge Function؛ لا يوضع مفتاح Gemini في ملفات الموقع أو GitHub. أضف أسرار Supabase وانشر الدالة من الطرفية بعد تثبيت Supabase CLI وتسجيل الدخول:
-
-```sh
-supabase login
-supabase secrets set GEMINI_API_KEY=YOUR_GEMINI_API_KEY --project-ref YOUR_PROJECT_REF
-supabase functions deploy generate-category-icon --project-ref YOUR_PROJECT_REF
-```
-
-استبدل `YOUR_GEMINI_API_KEY` بمفتاحك من Google AI Studio و`YOUR_PROJECT_REF` بمعرّف مشروع Supabase. يمكن ضبط اسم النموذج اختياريًا عبر السر `GEMINI_MODEL`؛ القيمة الافتراضية `gemini-2.5-flash`. الدالة تتحقق من جلسة المستخدم ومن كونه مالك الموقع قبل استدعاء Gemini، وتقبل فقط أسماء أيقونات من قائمة مسموح بها. بعد تشغيل تحديث `supabase/setup.sql` ونشر الدالة، إضافة تصنيف من لوحة المالك تنشئ أيقونته ثم تعرضه في بطاقات «خدماتنا» ونموذج التواصل.
 
 ## الصور الحالية
 
