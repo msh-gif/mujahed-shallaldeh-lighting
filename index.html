@@ -162,9 +162,9 @@
     const galleryStatus = document.getElementById('galleryStatus');
     const works = [];
     const defaultCategories = [
-      { slug: 'lighting', name: 'إنارة وأسقف' },
-      { slug: 'electrical', name: 'لوحات كهرباء' },
-      { slug: 'interior', name: 'تصاميم داخلية' }
+      { slug: 'lighting', name: 'إنارة وأسقف', icon: 'fa-lightbulb' },
+      { slug: 'electrical', name: 'لوحات كهرباء', icon: 'fa-bolt' },
+      { slug: 'interior', name: 'تصاميم داخلية', icon: 'fa-couch' }
     ];
     const siteFonts = {
       cairo: { family: 'Cairo', stack: "'Cairo', sans-serif" },
@@ -443,12 +443,28 @@
     async function loadCategories() {
       const { data, error } = await supabaseClient
         .from('gallery_categories')
-        .select('id,slug,name,icon,sort_order,active')
+        .select('id,slug,name,sort_order,active')
         .eq('active', true)
         .order('sort_order', { ascending: true });
       if (error && !isMissingCategoriesTable(error)) throw error;
       categoriesTableMissing = Boolean(error);
-      categories = error ? defaultCategories : data || [];
+      if (error) {
+        categories = defaultCategories;
+        renderCategoryFilters();
+        return;
+      }
+      categories = (data || []).map(category => ({ ...category, icon: 'fa-lightbulb' }));
+      const { data: iconRows, error: iconError } = await supabaseClient
+        .from('gallery_categories')
+        .select('slug,icon')
+        .eq('active', true);
+      if (!iconError && iconRows) {
+        const icons = Object.fromEntries(iconRows.map(row => [row.slug, row.icon]));
+        categories = categories.map(category => ({
+          ...category,
+          icon: icons[category.slug] || 'fa-lightbulb'
+        }));
+      }
       renderCategoryFilters();
     }
 
@@ -456,7 +472,10 @@
       const { data, error } = await supabaseClient
         .from('site_settings')
         .select('key,value');
-      if (error) throw error;
+      if (error) {
+        applyVisualSettings({});
+        return;
+      }
       const settings = Object.fromEntries((data || []).map(item => [item.key, item.value]));
       applyVisualSettings(settings);
       if (settings.hero_title) {

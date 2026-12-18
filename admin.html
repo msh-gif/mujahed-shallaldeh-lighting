@@ -139,9 +139,9 @@
     let works = [];
     let categories = [];
     const defaultCategories = [
-      { slug: 'lighting', name: 'إنارة وأسقف' },
-      { slug: 'electrical', name: 'لوحات كهرباء' },
-      { slug: 'interior', name: 'تصاميم داخلية' }
+      { slug: 'lighting', name: 'إنارة وأسقف', icon: 'fa-lightbulb' },
+      { slug: 'electrical', name: 'لوحات كهرباء', icon: 'fa-bolt' },
+      { slug: 'interior', name: 'تصاميم داخلية', icon: 'fa-couch' }
     ];
     let categoriesTableMissing = false;
     let settings = {};
@@ -270,12 +270,28 @@
     async function loadCategories() {
       const { data, error } = await client
         .from('gallery_categories')
-        .select('id,slug,name,icon,sort_order,active')
+        .select('id,slug,name,sort_order,active')
         .eq('active', true)
         .order('sort_order', { ascending: true });
       if (error && !isMissingCategoriesTable(error)) throw error;
       categoriesTableMissing = Boolean(error);
-      categories = error ? defaultCategories : data || [];
+      if (error) {
+        categories = defaultCategories;
+        renderCategories();
+        return;
+      }
+      categories = (data || []).map(category => ({ ...category, icon: 'fa-lightbulb' }));
+      const { data: iconRows, error: iconError } = await client
+        .from('gallery_categories')
+        .select('slug,icon')
+        .eq('active', true);
+      if (!iconError && iconRows) {
+        const icons = Object.fromEntries(iconRows.map(row => [row.slug, row.icon]));
+        categories = categories.map(category => ({
+          ...category,
+          icon: icons[category.slug] || 'fa-lightbulb'
+        }));
+      }
       renderCategories();
     }
 
@@ -283,7 +299,19 @@
       const { data, error } = await client
         .from('site_settings')
         .select('key,value');
-      if (error) throw error;
+      if (error) {
+        settings = {};
+        document.getElementById('heroTitle').value = '';
+        document.getElementById('heroSubtitle').value = '';
+        document.getElementById('phoneNumber').value = '+972568290806';
+        document.getElementById('whatsappNumber').value = '972568290806';
+        document.getElementById('tiktokUrl').value = 'https://www.tiktok.com/@mujaid055';
+        document.getElementById('fontFamily').value = 'cairo';
+        document.getElementById('siteMode').value = 'dark';
+        document.getElementById('siteAccent').value = 'gold';
+        document.getElementById('cardStyle').value = 'rounded';
+        return;
+      }
       settings = Object.fromEntries((data || []).map(item => [item.key, item.value]));
       document.getElementById('heroTitle').value = settings.hero_title || '';
       document.getElementById('heroSubtitle').value = settings.hero_subtitle || '';
@@ -438,7 +466,7 @@
       statusElement.className = 'mb-3 text-sm text-gray-400';
       try {
         const icon = suggestCategoryIcon(name, slug);
-        const { error: insertError } = await client
+        let insertRequest = await client
           .from('gallery_categories')
           .insert({
             name,
@@ -447,6 +475,17 @@
             sort_order: categories.length + 1,
             active: true
           });
+        if (insertRequest.error?.message?.includes('icon')) {
+          insertRequest = await client
+            .from('gallery_categories')
+            .insert({
+              name,
+              slug,
+              sort_order: categories.length + 1,
+              active: true
+            });
+        }
+        const insertError = insertRequest.error;
         if (insertError) throw insertError;
         event.currentTarget.reset();
         await loadCategories();
