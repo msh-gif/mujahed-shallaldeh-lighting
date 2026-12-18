@@ -93,16 +93,22 @@
           <form id="categoryForm" class="mb-5 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <input id="categoryName" type="text" required maxlength="50" placeholder="اسم التصنيف" class="rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400">
             <input id="categorySlug" type="text" required maxlength="50" pattern="[a-z0-9_-]+" placeholder="المفتاح: interior_2" dir="ltr" class="rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400">
-            <button type="submit" class="rounded-xl bg-amber-500 px-4 py-2.5 font-bold text-black">إضافة</button>
+            <button id="categorySubmit" type="submit" class="rounded-xl bg-amber-500 px-4 py-2.5 font-bold text-black">إنشاء التصنيف والأيقونة</button>
           </form>
-          <p id="categoryStatus" class="mb-3 text-sm text-gray-400" role="status"></p>
+          <p id="categoryStatus" class="mb-3 text-sm text-gray-400" role="status" aria-live="polite"></p>
           <div id="categoryList" class="space-y-2"></div>
         </section>
 
         <section class="glass-card rounded-2xl p-6">
           <h2 class="mb-2 text-xl font-bold"><i class="fas fa-sliders ml-2 text-amber-300" aria-hidden="true"></i>إعدادات الموقع</h2>
-          <p class="mb-5 text-xs leading-relaxed text-gray-400">غيّر نصوص الصفحة الرئيسية ووسائل التواصل والصورة الخلفية من هنا.</p>
+          <p class="mb-5 text-xs leading-relaxed text-gray-400">غيّر نصوص الصفحة الرئيسية والخط والقالب والألوان ووسائل التواصل والصورة الخلفية من هنا.</p>
           <form id="settingsForm" class="space-y-4">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div><label for="fontFamily" class="mb-1 block text-sm text-gray-300">خط الموقع</label><select id="fontFamily" class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-2.5 text-white outline-none focus:border-amber-400"><option value="cairo">Cairo</option><option value="tajawal">Tajawal</option><option value="almarai">Almarai</option><option value="noto">Noto Sans Arabic</option></select></div>
+              <div><label for="siteMode" class="mb-1 block text-sm text-gray-300">مظهر الموقع</label><select id="siteMode" class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-2.5 text-white outline-none focus:border-amber-400"><option value="dark">داكن</option><option value="light">فاتح</option></select></div>
+              <div><label for="siteAccent" class="mb-1 block text-sm text-gray-300">لون الهوية</label><select id="siteAccent" class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-2.5 text-white outline-none focus:border-amber-400"><option value="gold">ذهبي</option><option value="blue">أزرق</option><option value="green">أخضر</option></select></div>
+              <div><label for="cardStyle" class="mb-1 block text-sm text-gray-300">شكل البطاقات</label><select id="cardStyle" class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-2.5 text-white outline-none focus:border-amber-400"><option value="rounded">حواف دائرية</option><option value="square">حواف أبسط</option></select></div>
+            </div>
             <div><label for="heroTitle" class="mb-1 block text-sm text-gray-300">عنوان القسم الرئيسي</label><input id="heroTitle" type="text" maxlength="160" class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400"></div>
             <div><label for="heroSubtitle" class="mb-1 block text-sm text-gray-300">الوصف الرئيسي</label><textarea id="heroSubtitle" rows="3" maxlength="300" class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400"></textarea></div>
             <div class="grid gap-4 sm:grid-cols-2">
@@ -132,6 +138,12 @@
     let owner = false;
     let works = [];
     let categories = [];
+    const defaultCategories = [
+      { slug: 'lighting', name: 'إنارة وأسقف' },
+      { slug: 'electrical', name: 'لوحات كهرباء' },
+      { slug: 'interior', name: 'تصاميم داخلية' }
+    ];
+    let categoriesTableMissing = false;
     let settings = {};
 
     function showError(id, message) {
@@ -144,6 +156,34 @@
       status.textContent = message;
       status.classList.toggle('text-red-300', isError);
       status.classList.toggle('text-gray-400', !isError);
+    }
+
+    function formatSupabaseError(error) {
+      const message = error?.message || 'حدث خطأ غير معروف.';
+      if (message.includes('gallery_categories') && message.toLowerCase().includes('schema cache')) {
+        return 'جدول التصنيفات غير موجود في قاعدة البيانات. شغّل ملف supabase/setup.sql كاملًا من SQL Editor في مشروع Supabase.';
+      }
+      return message;
+    }
+
+    function isMissingCategoriesTable(error) {
+      return error?.code === 'PGRST205' ||
+        (error?.message?.includes('gallery_categories') && error.message.toLowerCase().includes('schema cache'));
+    }
+
+    function normalizeWhatsAppNumber(value) {
+      let number = String(value || '').replace(/\D/g, '');
+      if (number.startsWith('972') && number.startsWith('9720')) {
+        number = `972${number.slice(4)}`;
+      } else if (number.startsWith('0')) {
+        number = `972${number.slice(1)}`;
+      }
+      return number;
+    }
+
+    function createUniqueId() {
+      if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     }
 
     function publicImageUrl(path) {
@@ -164,12 +204,27 @@
 
       const list = document.getElementById('categoryList');
       list.replaceChildren();
+      if (categoriesTableMissing) {
+        const notice = document.createElement('p');
+        notice.className = 'text-sm text-amber-300';
+        notice.textContent = 'إدارة التصنيفات تتطلب تشغيل ملف supabase/setup.sql في SQL Editor.';
+        list.append(notice);
+        const categoryStatus = document.getElementById('categoryStatus');
+        categoryStatus.textContent = notice.textContent;
+        categoryStatus.className = 'mb-3 text-sm text-amber-300';
+        return;
+      }
+      document.getElementById('categoryStatus').textContent = '';
       for (const category of categories) {
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/20 px-3 py-2';
+        const categoryIcon = document.createElement('i');
+        categoryIcon.className = `fas ${category.icon || 'fa-lightbulb'} text-amber-300`;
+        categoryIcon.setAttribute('aria-hidden', 'true');
         const label = document.createElement('span');
         label.className = 'text-sm';
         label.textContent = category.name;
+        label.prepend(categoryIcon, document.createTextNode(' '));
         const key = document.createElement('code');
         key.className = 'mr-2 text-xs text-gray-500';
         key.textContent = category.slug;
@@ -187,11 +242,12 @@
     async function loadCategories() {
       const { data, error } = await client
         .from('gallery_categories')
-        .select('id,slug,name,sort_order,active')
+        .select('id,slug,name,icon,sort_order,active')
         .eq('active', true)
         .order('sort_order', { ascending: true });
-      if (error) throw error;
-      categories = data;
+      if (error && !isMissingCategoriesTable(error)) throw error;
+      categoriesTableMissing = Boolean(error);
+      categories = error ? defaultCategories : data || [];
       renderCategories();
     }
 
@@ -203,9 +259,13 @@
       settings = Object.fromEntries((data || []).map(item => [item.key, item.value]));
       document.getElementById('heroTitle').value = settings.hero_title || '';
       document.getElementById('heroSubtitle').value = settings.hero_subtitle || '';
-      document.getElementById('phoneNumber').value = settings.phone_number || '+9720568290806';
-      document.getElementById('whatsappNumber').value = settings.whatsapp_number || '9720568290806';
+      document.getElementById('phoneNumber').value = settings.phone_number || '+972568290806';
+      document.getElementById('whatsappNumber').value = settings.whatsapp_number || '972568290806';
       document.getElementById('tiktokUrl').value = settings.tiktok_url || 'https://www.tiktok.com/@mujaid055';
+      document.getElementById('fontFamily').value = settings.font_family || 'cairo';
+      document.getElementById('siteMode').value = settings.site_mode || 'dark';
+      document.getElementById('siteAccent').value = settings.site_accent || 'gold';
+      document.getElementById('cardStyle').value = settings.card_style || 'rounded';
     }
 
     function renderWorks() {
@@ -237,7 +297,7 @@
         title.textContent = work.title;
         const category = document.createElement('p');
         category.className = 'mt-1 text-xs text-gray-400';
-        category.textContent = { lighting: 'إنارة وأسقف', electrical: 'لوحات كهرباء', interior: 'تصاميم داخلية' }[work.category] || work.category;
+        category.textContent = categories.find(item => item.slug === work.category)?.name || work.category;
         text.append(title, category);
         const remove = document.createElement('button');
         remove.type = 'button';
@@ -278,9 +338,9 @@
       document.getElementById('logout').classList.toggle('hidden', !user);
       if (owner) {
         document.getElementById('ownerEmail').textContent = user.email || '';
+        await loadCategories();
+        await loadSettings();
         await loadWorks();
-          await loadCategories();
-          await loadSettings();
       } else {
         works = [];
         workList.replaceChildren();
@@ -334,22 +394,46 @@
     document.getElementById('categoryForm').addEventListener('submit', async event => {
       event.preventDefault();
       if (!owner) return;
+      if (categoriesTableMissing) {
+        document.getElementById('categoryStatus').textContent =
+          'شغّل ملف supabase/setup.sql في SQL Editor أولًا لتفعيل إدارة التصنيفات.';
+        document.getElementById('categoryStatus').className = 'mb-3 text-sm text-amber-300';
+        return;
+      }
       const name = document.getElementById('categoryName').value.trim();
       const slug = document.getElementById('categorySlug').value.trim().toLowerCase();
       const statusElement = document.getElementById('categoryStatus');
       if (!name || !slug) return;
-      const { error } = await client
-        .from('gallery_categories')
-        .insert({ name, slug, sort_order: categories.length + 1, active: true });
-      if (error) {
-        statusElement.textContent = `تعذر إضافة التصنيف: ${error.message}`;
-        statusElement.className = 'mb-3 text-sm text-red-300';
-        return;
-      }
-      event.currentTarget.reset();
-      await loadCategories();
-      statusElement.textContent = 'تمت إضافة التصنيف.';
+      const button = document.getElementById('categorySubmit');
+      button.disabled = true;
+      statusElement.textContent = 'ينشئ الذكاء الاصطناعي أيقونة مناسبة...';
       statusElement.className = 'mb-3 text-sm text-gray-400';
+      try {
+        const { data: iconResult, error: iconError } = await client.functions.invoke(
+          'generate-category-icon',
+          { body: { name } }
+        );
+        if (iconError) throw iconError;
+        const { error: insertError } = await client
+          .from('gallery_categories')
+          .insert({
+            name,
+            slug,
+            icon: iconResult.icon,
+            sort_order: categories.length + 1,
+            active: true
+          });
+        if (insertError) throw insertError;
+        event.currentTarget.reset();
+        await loadCategories();
+        statusElement.textContent = 'تم إنشاء التصنيف وأيقونته وإضافته إلى الخدمات ونموذج التواصل.';
+        statusElement.className = 'mb-3 text-sm text-gray-400';
+      } catch (error) {
+        statusElement.textContent = `تعذر إنشاء التصنيف: ${error.message || 'تحقق من إعداد دالة Gemini في Supabase.'}`;
+        statusElement.className = 'mb-3 text-sm text-red-300';
+      } finally {
+        button.disabled = false;
+      }
     });
 
     document.getElementById('settingsForm').addEventListener('submit', async event => {
@@ -368,8 +452,12 @@
           hero_title: document.getElementById('heroTitle').value.trim(),
           hero_subtitle: document.getElementById('heroSubtitle').value.trim(),
           phone_number: document.getElementById('phoneNumber').value.trim(),
-          whatsapp_number: document.getElementById('whatsappNumber').value.trim(),
-          tiktok_url: document.getElementById('tiktokUrl').value.trim()
+          whatsapp_number: normalizeWhatsAppNumber(document.getElementById('whatsappNumber').value),
+          tiktok_url: document.getElementById('tiktokUrl').value.trim(),
+          font_family: document.getElementById('fontFamily').value,
+          site_mode: document.getElementById('siteMode').value,
+          site_accent: document.getElementById('siteAccent').value,
+          card_style: document.getElementById('cardStyle').value
         };
         const backgroundFile = document.getElementById('heroBackground').files[0];
         if (backgroundFile) {
@@ -380,7 +468,7 @@
             throw new Error('حجم صورة الخلفية يتجاوز 12 ميغابايت.');
           }
           const extension = backgroundFile.type === 'image/jpeg' ? 'jpg' : backgroundFile.type === 'image/png' ? 'png' : 'webp';
-          const path = `backgrounds/${crypto.randomUUID()}.${extension}`;
+          const path = `backgrounds/${createUniqueId()}.${extension}`;
           const { error: uploadError } = await client.storage
             .from('gallery')
             .upload(path, backgroundFile, { contentType: backgroundFile.type, cacheControl: '3600', upsert: false });
@@ -485,7 +573,7 @@
       button.disabled = true;
       try {
         const extension = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp';
-        const path = `${crypto.randomUUID()}.${extension}`;
+        const path = `${createUniqueId()}.${extension}`;
         const { error: storageError } = await client.storage
           .from('gallery')
           .upload(path, file, { contentType: file.type, cacheControl: '3600', upsert: false });
@@ -523,7 +611,7 @@
         await verifyOwner(data.session?.user ?? null);
       } catch (error) {
         loginPanel.classList.remove('hidden');
-        showError('loginError', `تعذر الاتصال بـ Supabase: ${error.message}`);
+        showError('loginError', `تعذر الاتصال بـ Supabase: ${formatSupabaseError(error)}`);
       }
       client.auth.onAuthStateChange((_event, session) => {
         window.setTimeout(() => {

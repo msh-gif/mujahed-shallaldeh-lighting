@@ -9,18 +9,45 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link id="siteFontStylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     :root { color-scheme: dark; }
     html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
-    body { font-family: 'Cairo', sans-serif; background: #0b0f17; color: #f3f4f6; }
-    .gold-gradient { background: linear-gradient(135deg,#f5d08a,#c8963e); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .btn-gold { background: linear-gradient(135deg,#f5d08a,#c8963e); color: #0b0f17; }
+    body { font-family: var(--site-font-family, 'Cairo'), sans-serif; background: #0b0f17; color: #f3f4f6; }
+    .gold-gradient { background: var(--site-accent-gradient, linear-gradient(135deg,#f5d08a,#c8963e)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .btn-gold { background: var(--site-accent-gradient, linear-gradient(135deg,#f5d08a,#c8963e)); color: #0b0f17; }
     .btn-gold:hover { filter: brightness(1.08); }
     .glass-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(10px); }
     .project-placeholder { background: radial-gradient(ellipse at 50% 20%,rgba(245,208,138,.2),transparent 56%), linear-gradient(145deg,#17202d,#0b0f17); }
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .45s ease; }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
     :focus-visible { outline: 2px solid #f5d08a; outline-offset: 3px; }
+    body[data-site-mode="light"] { background: #f8fafc; color: #1f2937; color-scheme: light; }
+    body[data-site-mode="light"] header { background: rgba(255,255,255,.96) !important; border-color: #e2e8f0 !important; }
+    body[data-site-mode="light"] .glass-card { background: rgba(255,255,255,.94); border-color: #e2e8f0; }
+    body[data-site-mode="light"] [class~="text-white"] { color: #1f2937 !important; }
+    body[data-site-mode="light"] [class~="text-gray-300"],
+    body[data-site-mode="light"] [class~="text-gray-400"],
+    body[data-site-mode="light"] [class~="text-gray-500"] { color: #475569 !important; }
+    body[data-site-mode="light"] [class*="bg-black/"] { background-color: rgba(15,23,42,.06) !important; }
+    body[data-site-mode="light"] [class*="bg-white/"] { background-color: rgba(15,23,42,.06) !important; }
+    body[data-site-mode="light"] [class*="border-white/"] { border-color: rgba(15,23,42,.14) !important; }
+    body[data-site-mode="light"] select { background-color: #fff !important; color: #1f2937 !important; }
+    body[data-site-mode="light"] .project-placeholder { background: radial-gradient(ellipse at 50% 20%,rgba(245,208,138,.24),transparent 56%), linear-gradient(145deg,#e2e8f0,#f8fafc); }
+    body[data-card-style="square"] .glass-card { border-radius: .65rem !important; }
+    body[data-site-accent="blue"] { --site-accent-gradient: linear-gradient(135deg,#93c5fd,#2563eb); }
+    body[data-site-accent="blue"] [class*="text-amber-"] { color: #93c5fd !important; }
+    body[data-site-accent="blue"] [class*="border-amber-"] { border-color: rgba(96,165,250,.45) !important; }
+    body[data-site-accent="blue"] [class*="bg-amber-"] { background-color: rgba(59,130,246,.18) !important; }
+    body[data-site-accent="blue"] .project-placeholder { background: radial-gradient(ellipse at 50% 20%,rgba(96,165,250,.24),transparent 56%), linear-gradient(145deg,#172536,#0b0f17); }
+    body[data-site-accent="green"] { --site-accent-gradient: linear-gradient(135deg,#86efac,#059669); }
+    body[data-site-accent="green"] [class*="text-amber-"] { color: #86efac !important; }
+    body[data-site-accent="green"] [class*="border-amber-"] { border-color: rgba(52,211,153,.45) !important; }
+    body[data-site-accent="green"] [class*="bg-amber-"] { background-color: rgba(16,185,129,.18) !important; }
+    body[data-site-accent="green"] .project-placeholder { background: radial-gradient(ellipse at 50% 20%,rgba(52,211,153,.22),transparent 56%), linear-gradient(145deg,#172722,#0b0f17); }
+    body[data-site-accent="blue"] .btn-gold,
+    body[data-site-accent="green"] .btn-gold { color: #07111f; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
   </style>
 </head>
@@ -36,7 +63,7 @@
       </nav>
       <div class="flex shrink-0 items-center gap-2">
         <a href="https://www.tiktok.com/@mujaid055" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm text-white transition hover:bg-white/20" aria-label="حساب تيك توك"><i class="fab fa-tiktok" aria-hidden="true"></i><span class="hidden sm:inline">تيك توك</span></a>
-        <a href="https://wa.me/9720568290806" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-emerald-500"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>واتساب</span></a>
+        <a href="https://wa.me/972568290806" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-emerald-500"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>واتساب</span></a>
       </div>
     </div>
     <nav class="flex justify-center gap-6 border-t border-white/5 px-4 py-2 text-xs text-gray-300 md:hidden" aria-label="التنقل">
@@ -52,8 +79,8 @@
         <h1 id="heroTitle" class="mb-6 text-4xl font-extrabold leading-tight md:text-6xl">نُضيء مساحتك بأحدث تقنيات <span class="gold-gradient">الإنارة الديكورية</span> والتمديدات الكهربائية</h1>
         <p id="heroSubtitle" class="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">تصميم وتنفيذ البروفايل ليد، الإنارة المخفية، الأسقف الجبسية الحديثة، وتأسيس وتجميع لوحات الكهرباء بأعلى معايير الأمان والجودة.</p>
         <div class="flex flex-wrap items-center justify-center gap-4">
-          <a href="https://wa.me/9720568290806" target="_blank" rel="noopener noreferrer" class="btn-gold flex items-center gap-2 rounded-xl px-7 py-3.5 font-bold shadow-lg shadow-amber-500/20 transition"><i class="fab fa-whatsapp text-xl" aria-hidden="true"></i>تواصل عبر واتساب</a>
-          <a href="tel:+9720568290806" dir="ltr" class="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-7 py-3.5 font-bold text-white transition hover:bg-white/15"><i class="fas fa-phone" aria-hidden="true"></i><span dir="rtl">اتصال مباشر</span></a>
+          <a href="https://wa.me/972568290806" target="_blank" rel="noopener noreferrer" class="btn-gold flex items-center gap-2 rounded-xl px-7 py-3.5 font-bold shadow-lg shadow-amber-500/20 transition"><i class="fab fa-whatsapp text-xl" aria-hidden="true"></i>تواصل عبر واتساب</a>
+          <a href="tel:+972568290806" dir="ltr" class="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-7 py-3.5 font-bold text-white transition hover:bg-white/15"><i class="fas fa-phone" aria-hidden="true"></i><span dir="rtl">اتصال مباشر</span></a>
           <a href="#gallery" class="rounded-xl border border-amber-400/40 px-7 py-3.5 font-bold text-amber-300 transition hover:bg-amber-400/10">شاهد أعمالنا</a>
         </div>
       </div>
@@ -61,11 +88,7 @@
 
     <section id="services" class="mx-auto max-w-7xl px-4 py-16">
       <div class="mb-12 text-center"><h2 class="mb-3 text-3xl font-extrabold">خدماتنا المميزة</h2><p class="text-gray-400">حلول كهربائية وإنارة متكاملة للمنازل والمكاتب والمحلات التجارية</p></div>
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-        <article class="glass-card rounded-2xl p-6"><div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 text-xl text-amber-300"><i class="fas fa-lightbulb" aria-hidden="true"></i></div><h3 class="mb-2 text-xl font-bold">إنارة ديكورية وأسقف</h3><p class="text-sm leading-relaxed text-gray-400">تنفيذ خطوط الليد بروفايل والسبوت لايت والإنارة المخفية بتصاميم هندسية عصرية للأسقف والجدران.</p></article>
-        <article class="glass-card rounded-2xl p-6"><div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 text-xl text-amber-300"><i class="fas fa-bolt" aria-hidden="true"></i></div><h3 class="mb-2 text-xl font-bold">لوحات وتمديدات كهربائية</h3><p class="text-sm leading-relaxed text-gray-400">تأسيس شبكات الكهرباء وتجميع وترتيب لوحات القواطع بأعلى معايير التنظيم والأمان.</p></article>
-        <article class="glass-card rounded-2xl p-6"><div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 text-xl text-amber-300"><i class="fas fa-couch" aria-hidden="true"></i></div><h3 class="mb-2 text-xl font-bold">تصاميم إنارة داخلية</h3><p class="text-sm leading-relaxed text-gray-400">توزيع احترافي للإضاءة في الصالات، غرف النوم، المداخل، ومكاتب الاستقبال لإبراز فخامة الديكور الداخلي.</p></article>
-      </div>
+      <div id="serviceGrid" class="grid grid-cols-1 gap-6 md:grid-cols-3"></div>
     </section>
 
     <section id="gallery" class="mx-auto max-w-7xl px-4 py-16">
@@ -94,13 +117,13 @@
       <div class="glass-card grid grid-cols-1 gap-10 rounded-3xl p-6 md:grid-cols-2 md:p-10">
         <div><h2 class="mb-3 text-3xl font-extrabold">تواصل معنا الآن</h2><p class="mb-8 text-sm leading-relaxed text-gray-400">جاهزون لتنفيذ كافة أعمال الإنارة الديكورية والتمديدات الكهربائية بدقة عالية وأسعار مناسبة. تواصل معنا مباشرة عبر واتساب أو الهاتف أو تابع أعمالنا على تيك توك.</p>
           <div class="space-y-4">
-            <div class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"><div class="flex items-center gap-3"><i class="fab fa-whatsapp text-2xl text-emerald-400" aria-hidden="true"></i><div><p class="text-xs text-gray-400">واتساب / هاتف</p><p id="phoneDisplay" class="font-bold text-white" dir="ltr">+9720568290806</p></div></div><button id="copyPhone" type="button" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs transition hover:bg-white/20">نسخ الرقم</button></div>
+            <div class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"><div class="flex items-center gap-3"><i class="fab fa-whatsapp text-2xl text-emerald-400" aria-hidden="true"></i><div><p class="text-xs text-gray-400">واتساب / هاتف</p><p id="phoneDisplay" class="font-bold text-white" dir="ltr">+972568290806</p></div></div><button id="copyPhone" type="button" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs transition hover:bg-white/20">نسخ الرقم</button></div>
             <a href="https://www.tiktok.com/@mujaid055" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-amber-400/40"><span class="flex items-center gap-3"><i class="fab fa-tiktok text-xl text-white" aria-hidden="true"></i><span><span class="block text-xs text-gray-400">حساب تيك توك</span><span class="font-bold text-white">@mujaid055</span></span></span><i class="fas fa-arrow-left text-gray-400" aria-hidden="true"></i></a>
           </div>
         </div>
         <form id="contactForm" class="space-y-4">
           <div><label for="clientName" class="mb-1 block text-sm text-gray-300">الاسم</label><input id="clientName" name="name" type="text" autocomplete="name" required placeholder="أدخل اسمك" class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white outline-none focus:border-amber-400"></div>
-          <div><label for="serviceType" class="mb-1 block text-sm text-gray-300">نوع الخدمة المطلوبة</label><select id="serviceType" name="service" class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-3 text-white outline-none focus:border-amber-400"><option>إنارة ديكورية وبروفايل ليد</option><option>تأسيس وتمديدات كهربائية</option><option>تجميع لوحة كهرباء</option><option>تصميم إنارة داخلية</option></select></div>
+          <div><label for="serviceType" class="mb-1 block text-sm text-gray-300">نوع الخدمة المطلوبة</label><select id="serviceType" name="service" required class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-3 text-white outline-none focus:border-amber-400"><option value="" disabled selected>اختر الخدمة</option></select></div>
           <div><label for="clientMsg" class="mb-1 block text-sm text-gray-300">تفاصيل الطلب</label><textarea id="clientMsg" name="message" rows="3" placeholder="اكتب تفاصيل مشروعك أو استفسارك..." class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white outline-none focus:border-amber-400"></textarea></div>
           <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 font-bold text-white transition hover:bg-emerald-500"><i class="fab fa-whatsapp text-xl" aria-hidden="true"></i>إرسال الطلب عبر واتساب</button>
         </form>
@@ -109,10 +132,10 @@
   </main>
 
   <footer class="border-t border-white/10 py-8 text-center text-sm text-gray-500"><p>© <span id="year"></span> مجاهد شلالدة - جميع الحقوق محفوظة</p><a href="./admin.html" class="mt-2 inline-block text-xs text-gray-600 transition hover:text-amber-300">دخول المالك</a></footer>
-  <a href="https://wa.me/9720568290806" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" class="fixed bottom-6 left-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-3xl text-white shadow-xl shadow-emerald-500/30 transition hover:bg-emerald-400"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+  <a href="https://wa.me/972568290806" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" class="fixed bottom-6 left-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-3xl text-white shadow-xl shadow-emerald-500/30 transition hover:bg-emerald-400"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
 
   <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
-    <div class="relative w-full max-w-4xl"><button id="closeLightbox" type="button" aria-label="إغلاق" class="absolute -top-10 left-0 text-2xl text-white hover:text-amber-300"><i class="fas fa-times" aria-hidden="true"></i></button><img id="lightboxImg" src="" alt="" class="max-h-[80vh] w-full rounded-xl border border-white/10 object-contain"><div class="mt-4 flex items-center justify-between gap-4 text-white"><h2 id="lightboxTitle" class="text-lg font-bold"></h2><a id="lightboxWa" href="https://wa.me/9720568290806" target="_blank" rel="noopener noreferrer" class="flex shrink-0 items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold hover:bg-emerald-500"><i class="fab fa-whatsapp" aria-hidden="true"></i>اطلب عملاً مشابهاً</a></div></div>
+    <div class="relative w-full max-w-4xl"><button id="closeLightbox" type="button" aria-label="إغلاق" class="absolute -top-10 left-0 text-2xl text-white hover:text-amber-300"><i class="fas fa-times" aria-hidden="true"></i></button><img id="lightboxImg" src="" alt="" class="max-h-[80vh] w-full rounded-xl border border-white/10 object-contain"><div class="mt-4 flex items-center justify-between gap-4 text-white"><h2 id="lightboxTitle" class="text-lg font-bold"></h2><a id="lightboxWa" href="https://wa.me/972568290806" target="_blank" rel="noopener noreferrer" class="flex shrink-0 items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold hover:bg-emerald-500"><i class="fab fa-whatsapp" aria-hidden="true"></i>اطلب عملاً مشابهاً</a></div></div>
   </div>
 
   <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
@@ -130,21 +153,48 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
-    let PHONE = '+9720568290806';
-    let WA_NUMBER = '9720568290806';
+    let PHONE = '+972568290806';
+    let WA_NUMBER = '972568290806';
     const grid = document.getElementById('portfolioGrid');
     const lightbox = document.getElementById('lightbox');
     const loginModal = document.getElementById('loginModal');
     const uploadModal = document.getElementById('uploadModal');
     const galleryStatus = document.getElementById('galleryStatus');
     const works = [];
+    const defaultCategories = [
+      { slug: 'lighting', name: 'إنارة وأسقف' },
+      { slug: 'electrical', name: 'لوحات كهرباء' },
+      { slug: 'interior', name: 'تصاميم داخلية' }
+    ];
+    const siteFonts = {
+      cairo: { family: 'Cairo', stack: "'Cairo', sans-serif" },
+      tajawal: { family: 'Tajawal', stack: "'Tajawal', sans-serif" },
+      almarai: { family: 'Almarai', stack: "'Almarai', sans-serif" },
+      noto: { family: 'Noto Sans Arabic', stack: "'Noto Sans Arabic', sans-serif" }
+    };
     let supabaseClient = null;
     let isOwner = false;
     let activeFilter = 'all';
     let categories = [];
+    let categoriesTableMissing = false;
 
     function makeWhatsAppLink(text) {
       return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+    }
+
+    function normalizeWhatsAppNumber(value) {
+      let number = String(value || '').replace(/\D/g, '');
+      if (number.startsWith('972') && number.startsWith('9720')) {
+        number = `972${number.slice(4)}`;
+      } else if (number.startsWith('0')) {
+        number = `972${number.slice(1)}`;
+      }
+      return number;
+    }
+
+    function createUniqueId() {
+      if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     }
 
     function setGalleryStatus(message, isError = false) {
@@ -153,10 +203,37 @@
       galleryStatus.classList.toggle('text-gray-400', !isError);
     }
 
+    function formatSupabaseError(error) {
+      const message = error?.message || 'حدث خطأ غير معروف.';
+      if (message.includes('gallery_categories') && message.toLowerCase().includes('schema cache')) {
+        return 'جدول التصنيفات غير موجود في قاعدة البيانات. شغّل ملف supabase/setup.sql كاملًا من SQL Editor في مشروع Supabase، ثم أعد تحميل الصفحة.';
+      }
+      return `تعذر الاتصال بمعرض الأعمال: ${message}`;
+    }
+
+    function isMissingCategoriesTable(error) {
+      return error?.code === 'PGRST205' ||
+        (error?.message?.includes('gallery_categories') && error.message.toLowerCase().includes('schema cache'));
+    }
+
     function setModalError(id, message) {
       const element = document.getElementById(id);
       element.textContent = message;
       element.classList.toggle('hidden', !message);
+    }
+
+    function applyVisualSettings(settings) {
+      const fontKey = Object.hasOwn(siteFonts, settings.font_family) ? settings.font_family : 'cairo';
+      const font = siteFonts[fontKey];
+      document.documentElement.style.setProperty('--site-font-family', font.stack);
+      if (fontKey !== 'cairo') {
+        const family = encodeURIComponent(font.family).replace(/%20/g, '+');
+        document.getElementById('siteFontStylesheet').href =
+          `https://fonts.googleapis.com/css2?family=${family}:wght@400;600;700;800&display=swap`;
+      }
+      document.body.dataset.siteMode = settings.site_mode === 'light' ? 'light' : 'dark';
+      document.body.dataset.siteAccent = ['blue', 'green'].includes(settings.site_accent) ? settings.site_accent : 'gold';
+      document.body.dataset.cardStyle = settings.card_style === 'square' ? 'square' : 'rounded';
     }
 
     function imageUrl(path) {
@@ -168,10 +245,18 @@
       grid.replaceChildren();
       const filtered = activeFilter === 'all' ? works : works.filter(work => work.category === activeFilter);
       if (!filtered.length) {
-        setGalleryStatus(works.length ? 'لا توجد أعمال في هذا التصنيف.' : 'لا توجد صور منشورة في المعرض حتى الآن.');
+        const message = categoriesTableMissing
+          ? 'المعرض يعمل بالتصنيفات الأساسية. شغّل ملف supabase/setup.sql لتفعيل إدارة التصنيفات.'
+          : works.length ? 'لا توجد أعمال في هذا التصنيف.' : 'لا توجد صور منشورة في المعرض حتى الآن.';
+        setGalleryStatus(message, categoriesTableMissing);
         return;
       }
-      setGalleryStatus('');
+      setGalleryStatus(
+        categoriesTableMissing
+          ? 'المعرض يعمل بالتصنيفات الأساسية. شغّل ملف supabase/setup.sql لتفعيل إدارة التصنيفات.'
+          : '',
+        categoriesTableMissing
+      );
       filtered.forEach(work => {
         const card = document.createElement('article');
         card.className = 'glass-card group overflow-hidden rounded-2xl transition hover:border-amber-400/40';
@@ -189,7 +274,8 @@
           const placeholder = document.createElement('span');
           placeholder.className = 'project-placeholder relative z-10 flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-amber-200/80';
           const icon = document.createElement('i');
-          icon.className = work.category === 'electrical' ? 'fas fa-bolt text-4xl' : 'fas fa-lightbulb text-4xl';
+          const workCategory = categories.find(category => category.slug === work.category);
+          icon.className = `fas ${workCategory?.icon || (work.category === 'electrical' ? 'fa-bolt' : 'fa-lightbulb')} text-4xl`;
           icon.setAttribute('aria-hidden', 'true');
           const note = document.createElement('span');
           note.className = 'text-xs text-gray-400';
@@ -255,6 +341,62 @@
       return categories.find(category => category.slug === slug)?.name || slug;
     }
 
+    function syncServiceOptions() {
+      const serviceSelect = document.getElementById('serviceType');
+      serviceSelect.querySelectorAll('[data-gallery-category]').forEach(option => option.remove());
+      for (const category of categories) {
+        const option = document.createElement('option');
+        option.value = category.slug;
+        option.textContent = category.name;
+        option.dataset.galleryCategory = 'true';
+        serviceSelect.append(option);
+      }
+    }
+
+    function renderServices() {
+      const container = document.getElementById('serviceGrid');
+      container.replaceChildren();
+      const descriptions = {
+        lighting: 'تنفيذ خطوط الليد والإنارة المخفية بتصاميم هندسية عصرية.',
+        electrical: 'تأسيس وتمديدات كهربائية مرتبة وفق معايير الأمان والجودة.',
+        interior: 'توزيع مدروس للإضاءة يبرز جمال المساحات والتفاصيل.',
+        default: 'خدمة متخصصة تنفذ بعناية وجودة لتناسب احتياجات مشروعك.'
+      };
+      for (const category of categories) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'glass-card group rounded-2xl p-6 text-right transition duration-300 hover:-translate-y-1 hover:border-amber-400/40 hover:shadow-xl hover:shadow-amber-900/10';
+        card.setAttribute('aria-label', `اطلب خدمة ${category.name}`);
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 text-xl text-amber-300 transition group-hover:scale-110';
+        const icon = document.createElement('i');
+        icon.className = `fas ${category.icon || 'fa-lightbulb'}`;
+        icon.setAttribute('aria-hidden', 'true');
+        iconWrap.append(icon);
+        const title = document.createElement('span');
+        title.className = 'mb-2 block text-xl font-bold';
+        title.textContent = category.name;
+        const description = document.createElement('span');
+        description.className = 'block text-sm leading-relaxed text-gray-400';
+        description.textContent = descriptions[category.slug] || descriptions.default;
+        const hint = document.createElement('span');
+        hint.className = 'mt-4 inline-flex items-center gap-2 text-xs font-bold text-amber-300';
+        hint.textContent = 'اطلب هذه الخدمة';
+        const arrow = document.createElement('i');
+        arrow.className = 'fas fa-arrow-left transition group-hover:-translate-x-1';
+        arrow.setAttribute('aria-hidden', 'true');
+        hint.append(arrow);
+        card.append(iconWrap, title, description, hint);
+        card.addEventListener('click', () => {
+          const serviceSelect = document.getElementById('serviceType');
+          serviceSelect.value = category.slug;
+          document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+          window.setTimeout(() => document.getElementById('clientName').focus(), 450);
+        });
+        container.append(card);
+      }
+    }
+
     function renderCategoryFilters() {
       const container = document.getElementById('categoryFilters');
       container.replaceChildren();
@@ -274,6 +416,8 @@
         button.textContent = category.name;
         container.append(button);
       }
+      syncServiceOptions();
+      renderServices();
       container.querySelectorAll('.filter-btn').forEach(button => button.addEventListener('click', () => {
         activeFilter = button.dataset.filter;
         container.querySelectorAll('.filter-btn').forEach(filterButton => {
@@ -299,11 +443,12 @@
     async function loadCategories() {
       const { data, error } = await supabaseClient
         .from('gallery_categories')
-        .select('id,slug,name,sort_order,active')
+        .select('id,slug,name,icon,sort_order,active')
         .eq('active', true)
         .order('sort_order', { ascending: true });
-      if (error) throw error;
-      categories = data || [];
+      if (error && !isMissingCategoriesTable(error)) throw error;
+      categoriesTableMissing = Boolean(error);
+      categories = error ? defaultCategories : data || [];
       renderCategoryFilters();
     }
 
@@ -313,6 +458,7 @@
         .select('key,value');
       if (error) throw error;
       const settings = Object.fromEntries((data || []).map(item => [item.key, item.value]));
+      applyVisualSettings(settings);
       if (settings.hero_title) {
         const titleElement = document.getElementById('heroTitle');
         titleElement.textContent = settings.hero_title;
@@ -328,7 +474,7 @@
         });
       }
       if (settings.whatsapp_number) {
-        WA_NUMBER = settings.whatsapp_number.replace(/\D/g, '');
+        WA_NUMBER = normalizeWhatsAppNumber(settings.whatsapp_number);
         document.querySelectorAll('a[href^="https://wa.me/"]').forEach(link => {
           const text = link.href.includes('?text=')
             ? link.href.slice(link.href.indexOf('?text='))
@@ -497,7 +643,7 @@
       button.disabled = true;
       try {
         const extension = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp';
-        const path = `${crypto.randomUUID()}.${extension}`;
+        const path = `${createUniqueId()}.${extension}`;
         const { error: uploadError } = await supabaseClient.storage
           .from('gallery')
           .upload(path, file, { contentType: file.type, cacheControl: '3600', upsert: false });
@@ -536,13 +682,30 @@
     document.getElementById('contactForm').addEventListener('submit', event => {
       event.preventDefault();
       const name = document.getElementById('clientName').value.trim();
-      const service = document.getElementById('serviceType').value;
+      const service = document.getElementById('serviceType').selectedOptions[0]?.textContent || '';
       const message = document.getElementById('clientMsg').value.trim();
       const text = `مرحباً مجاهد،\nالاسم: ${name}\nالخدمة المطلوبة: ${service}\nالتفاصيل: ${message}`;
       window.open(makeWhatsAppLink(text), '_blank', 'noopener,noreferrer');
     });
 
     document.getElementById('year').textContent = new Date().getFullYear();
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('main > section').forEach(section => {
+        section.classList.add('reveal');
+        revealObserver.observe(section);
+      });
+    } else {
+      document.querySelectorAll('main > section').forEach(section => section.classList.add('is-visible'));
+    }
+
     async function initialize() {
       const config = window.SUPABASE_CONFIG;
       if (!window.supabase?.createClient || !config?.url || !config?.anonKey ||
@@ -567,7 +730,7 @@
           }, 0);
         });
       } catch (error) {
-        setGalleryStatus(`تعذر الاتصال بمعرض الأعمال: ${error.message}`, true);
+        setGalleryStatus(formatSupabaseError(error), true);
       }
     }
     void initialize();

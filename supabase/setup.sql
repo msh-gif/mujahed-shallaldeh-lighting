@@ -14,10 +14,26 @@ create table if not exists public.gallery_categories (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   name text not null,
+  icon text not null default 'fa-lightbulb',
   sort_order integer not null default 0,
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+alter table public.gallery_categories
+  add column if not exists icon text not null default 'fa-lightbulb';
+
+alter table public.gallery_categories
+  drop constraint if exists gallery_categories_icon_check;
+
+alter table public.gallery_categories
+  add constraint gallery_categories_icon_check
+  check (icon in (
+    'fa-lightbulb', 'fa-bolt', 'fa-plug', 'fa-house', 'fa-building',
+    'fa-couch', 'fa-fan', 'fa-sun', 'fa-shield-halved',
+    'fa-screwdriver-wrench', 'fa-wrench', 'fa-snowflake', 'fa-door-open',
+    'fa-droplet', 'fa-camera', 'fa-tree', 'fa-paint-roller', 'fa-fire'
+  ));
 
 create table if not exists public.site_settings (
   key text primary key,
@@ -185,3 +201,5 @@ alter table public.gallery
   references public.gallery_categories (slug)
   on update cascade
   on delete restrict;
+
+notify pgrst, 'reload schema';
