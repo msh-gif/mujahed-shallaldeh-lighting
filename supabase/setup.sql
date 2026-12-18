@@ -24,7 +24,24 @@ create table if not exists public.site_settings (
   value text not null
 );
 
-alter table public.gallery drop constraint if exists gallery_category_check;
+do $$
+declare
+  constraint_record record;
+begin
+  for constraint_record in
+    select conname
+    from pg_constraint
+    where conrelid = 'public.gallery'::regclass
+      and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%category%'
+  loop
+    execute format(
+      'alter table public.gallery drop constraint %I',
+      constraint_record.conname
+    );
+  end loop;
+end
+$$;
 
 alter table public.gallery enable row level security;
 alter table public.site_admins enable row level security;
@@ -142,7 +159,7 @@ create policy "Only owner can add site settings"
   with check ((select public.is_site_admin()));
 
 drop policy if exists "Only owner can update site settings" on public.site_settings;
-create policy "Only owner can update site settings"
+create policy "Only owner can update site_settings"
   on public.site_settings for update
   to authenticated
   using ((select public.is_site_admin()))
