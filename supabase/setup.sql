@@ -159,14 +159,14 @@ create policy "Only owner can add site settings"
   with check ((select public.is_site_admin()));
 
 drop policy if exists "Only owner can update site settings" on public.site_settings;
-create policy "Only owner can update site_settings"
+create policy "Only owner can update site settings"
   on public.site_settings for update
   to authenticated
   using ((select public.is_site_admin()))
   with check ((select public.is_site_admin()));
 
 drop policy if exists "Only owner can delete site settings" on public.site_settings;
-create policy "Only owner can delete site_settings"
+create policy "Only owner can delete site settings"
   on public.site_settings for delete
   to authenticated
   using ((select public.is_site_admin()));
