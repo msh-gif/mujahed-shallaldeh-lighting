@@ -45,12 +45,12 @@
   </header>
 
   <main id="top">
-    <section class="relative isolate overflow-hidden px-4 py-20 md:py-28">
+    <section id="heroSection" class="relative isolate overflow-hidden px-4 py-20 md:py-28">
       <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_right,rgba(200,150,62,0.2),transparent_45%)]"></div>
       <div class="relative z-10 mx-auto max-w-5xl text-center">
         <span class="mb-6 inline-block rounded-full border border-amber-400/25 bg-amber-500/15 px-4 py-1.5 text-xs font-semibold text-amber-300">دقة في التنفيذ <span aria-hidden="true">•</span> فخامة في التفاصيل</span>
-        <h1 class="mb-6 text-4xl font-extrabold leading-tight md:text-6xl">نُضيء مساحتك بأحدث تقنيات <span class="gold-gradient">الإنارة الديكورية</span> والتمديدات الكهربائية</h1>
-        <p class="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">تصميم وتنفيذ البروفايل ليد، الإنارة المخفية، الأسقف الجبسية الحديثة، وتأسيس وتجميع لوحات الكهرباء بأعلى معايير الأمان والجودة.</p>
+        <h1 id="heroTitle" class="mb-6 text-4xl font-extrabold leading-tight md:text-6xl">نُضيء مساحتك بأحدث تقنيات <span class="gold-gradient">الإنارة الديكورية</span> والتمديدات الكهربائية</h1>
+        <p id="heroSubtitle" class="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">تصميم وتنفيذ البروفايل ليد، الإنارة المخفية، الأسقف الجبسية الحديثة، وتأسيس وتجميع لوحات الكهرباء بأعلى معايير الأمان والجودة.</p>
         <div class="flex flex-wrap items-center justify-center gap-4">
           <a href="https://wa.me/9720568290806" target="_blank" rel="noopener noreferrer" class="btn-gold flex items-center gap-2 rounded-xl px-7 py-3.5 font-bold shadow-lg shadow-amber-500/20 transition"><i class="fab fa-whatsapp text-xl" aria-hidden="true"></i>تواصل عبر واتساب</a>
           <a href="tel:+9720568290806" dir="ltr" class="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-7 py-3.5 font-bold text-white transition hover:bg-white/15"><i class="fas fa-phone" aria-hidden="true"></i><span dir="rtl">اتصال مباشر</span></a>
@@ -71,7 +71,7 @@
     <section id="gallery" class="mx-auto max-w-7xl px-4 py-16">
       <div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div><h2 class="mb-2 text-3xl font-extrabold">معرض الأعمال</h2><p class="text-sm text-gray-400">نماذج من مشاريعنا المنفّذة في الإنارة والتمديدات الكهربائية</p></div>
-        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية الأعمال">
+        <div id="categoryFilters" class="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية الأعمال">
           <button type="button" class="filter-btn btn-gold rounded-lg px-4 py-2 text-sm font-bold" data-filter="all" aria-pressed="true">الكل</button>
           <button type="button" class="filter-btn rounded-lg bg-white/10 px-4 py-2 text-sm text-gray-200 transition hover:bg-white/20" data-filter="lighting" aria-pressed="false">إنارة وأسقف</button>
           <button type="button" class="filter-btn rounded-lg bg-white/10 px-4 py-2 text-sm text-gray-200 transition hover:bg-white/20" data-filter="electrical" aria-pressed="false">لوحات كهرباء</button>
@@ -94,7 +94,7 @@
       <div class="glass-card grid grid-cols-1 gap-10 rounded-3xl p-6 md:grid-cols-2 md:p-10">
         <div><h2 class="mb-3 text-3xl font-extrabold">تواصل معنا الآن</h2><p class="mb-8 text-sm leading-relaxed text-gray-400">جاهزون لتنفيذ كافة أعمال الإنارة الديكورية والتمديدات الكهربائية بدقة عالية وأسعار مناسبة. تواصل معنا مباشرة عبر واتساب أو الهاتف أو تابع أعمالنا على تيك توك.</p>
           <div class="space-y-4">
-            <div class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"><div class="flex items-center gap-3"><i class="fab fa-whatsapp text-2xl text-emerald-400" aria-hidden="true"></i><div><p class="text-xs text-gray-400">واتساب / هاتف</p><p class="font-bold text-white" dir="ltr">+9720568290806</p></div></div><button id="copyPhone" type="button" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs transition hover:bg-white/20">نسخ الرقم</button></div>
+            <div class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"><div class="flex items-center gap-3"><i class="fab fa-whatsapp text-2xl text-emerald-400" aria-hidden="true"></i><div><p class="text-xs text-gray-400">واتساب / هاتف</p><p id="phoneDisplay" class="font-bold text-white" dir="ltr">+9720568290806</p></div></div><button id="copyPhone" type="button" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs transition hover:bg-white/20">نسخ الرقم</button></div>
             <a href="https://www.tiktok.com/@mujaid055" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-amber-400/40"><span class="flex items-center gap-3"><i class="fab fa-tiktok text-xl text-white" aria-hidden="true"></i><span><span class="block text-xs text-gray-400">حساب تيك توك</span><span class="font-bold text-white">@mujaid055</span></span></span><i class="fas fa-arrow-left text-gray-400" aria-hidden="true"></i></a>
           </div>
         </div>
@@ -123,15 +123,15 @@
 
   <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
     <div class="glass-card w-full max-w-md rounded-2xl border border-white/15 bg-[#111827] p-6"><div class="mb-4 flex items-center justify-between"><h2 id="uploadTitle" class="text-lg font-bold">إضافة عمل جديد</h2><button id="closeUpload" type="button" aria-label="إغلاق" class="text-gray-400 hover:text-white"><i class="fas fa-times" aria-hidden="true"></i></button></div><p class="mb-4 text-xs leading-relaxed text-gray-400">سيتم حفظ الصورة والعمل على الموقع ليظهرا لجميع الزوار. الحد الأقصى لحجم الصورة 8 ميغابايت.</p>
-      <form id="uploadForm" class="space-y-4"><div><label for="workTitle" class="mb-1 block text-sm text-gray-300">عنوان العمل</label><input id="workTitle" type="text" required maxlength="100" class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400"></div><div><label for="workCategory" class="mb-1 block text-sm text-gray-300">التصنيف</label><select id="workCategory" class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-2.5 text-white outline-none"><option value="lighting">إنارة وأسقف</option><option value="electrical">لوحات كهرباء</option><option value="interior">تصاميم داخلية</option></select></div><div><label for="workImage" class="mb-1 block text-sm text-gray-300">صورة العمل</label><input id="workImage" type="file" accept="image/jpeg,image/png,image/webp" required class="w-full text-sm text-gray-300 file:ml-3 file:rounded-lg file:border-0 file:bg-amber-500 file:px-4 file:py-2 file:font-bold file:text-black"></div><p id="uploadError" class="hidden text-sm text-red-300" role="alert"></p><button id="uploadSubmit" type="submit" class="btn-gold w-full rounded-xl py-2.5 font-bold">حفظ ونشر العمل</button></form>
+      <form id="uploadForm" class="space-y-4"><div><label for="workTitle" class="mb-1 block text-sm text-gray-300">عنوان العمل</label><input id="workTitle" type="text" required maxlength="100" class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-white outline-none focus:border-amber-400"></div><div><label for="workCategory" class="mb-1 block text-sm text-gray-300">التصنيف</label><select id="workCategory" class="w-full rounded-xl border border-white/15 bg-[#111827] px-4 py-2.5 text-white outline-none"></select></div><div><label for="workImage" class="mb-1 block text-sm text-gray-300">صورة العمل</label><input id="workImage" type="file" accept="image/jpeg,image/png,image/webp" required class="w-full text-sm text-gray-300 file:ml-3 file:rounded-lg file:border-0 file:bg-amber-500 file:px-4 file:py-2 file:font-bold file:text-black"></div><p id="uploadError" class="hidden text-sm text-red-300" role="alert"></p><button id="uploadSubmit" type="submit" class="btn-gold w-full rounded-xl py-2.5 font-bold">حفظ ونشر العمل</button></form>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
-    const PHONE = '+9720568290806';
-    const WA_NUMBER = '9720568290806';
+    let PHONE = '+9720568290806';
+    let WA_NUMBER = '9720568290806';
     const grid = document.getElementById('portfolioGrid');
     const lightbox = document.getElementById('lightbox');
     const loginModal = document.getElementById('loginModal');
@@ -141,6 +141,7 @@
     let supabaseClient = null;
     let isOwner = false;
     let activeFilter = 'all';
+    let categories = [];
 
     function makeWhatsAppLink(text) {
       return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -212,6 +213,10 @@
         const title = document.createElement('h3');
         title.className = 'min-w-0 text-sm font-bold text-white';
         title.textContent = work.title;
+        const categoryLabel = document.createElement('span');
+        categoryLabel.className = 'mt-1 block text-xs text-gray-500';
+        categoryLabel.textContent = categoryName(work.category);
+        title.append(categoryLabel);
         const inquiry = document.createElement('a');
         inquiry.href = makeWhatsAppLink(`مرحباً، أعجبني هذا العمل وأريد الاستفسار عنه: ${work.title}`);
         inquiry.target = '_blank';
@@ -244,6 +249,107 @@
       if (error) throw error;
       works.splice(0, works.length, ...data);
       renderGallery();
+    }
+
+    function categoryName(slug) {
+      return categories.find(category => category.slug === slug)?.name || slug;
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('categoryFilters');
+      container.replaceChildren();
+      const allButton = document.createElement('button');
+      allButton.type = 'button';
+      allButton.className = 'filter-btn btn-gold rounded-lg px-4 py-2 text-sm font-bold';
+      allButton.dataset.filter = 'all';
+      allButton.setAttribute('aria-pressed', 'true');
+      allButton.textContent = 'الكل';
+      container.append(allButton);
+      for (const category of categories) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'filter-btn rounded-lg bg-white/10 px-4 py-2 text-sm text-gray-200 transition hover:bg-white/20';
+        button.dataset.filter = category.slug;
+        button.setAttribute('aria-pressed', 'false');
+        button.textContent = category.name;
+        container.append(button);
+      }
+      container.querySelectorAll('.filter-btn').forEach(button => button.addEventListener('click', () => {
+        activeFilter = button.dataset.filter;
+        container.querySelectorAll('.filter-btn').forEach(filterButton => {
+          const selected = filterButton === button;
+          filterButton.classList.toggle('btn-gold', selected);
+          filterButton.classList.toggle('font-bold', selected);
+          filterButton.classList.toggle('bg-white/10', !selected);
+          filterButton.classList.toggle('text-gray-200', !selected);
+          filterButton.setAttribute('aria-pressed', String(selected));
+        });
+        renderGallery();
+      }));
+      const workCategory = document.getElementById('workCategory');
+      workCategory.replaceChildren();
+      for (const category of categories) {
+        const option = document.createElement('option');
+        option.value = category.slug;
+        option.textContent = category.name;
+        workCategory.append(option);
+      }
+    }
+
+    async function loadCategories() {
+      const { data, error } = await supabaseClient
+        .from('gallery_categories')
+        .select('id,slug,name,sort_order,active')
+        .eq('active', true)
+        .order('sort_order', { ascending: true });
+      if (error) throw error;
+      categories = data || [];
+      renderCategoryFilters();
+    }
+
+    async function loadSiteSettings() {
+      const { data, error } = await supabaseClient
+        .from('site_settings')
+        .select('key,value');
+      if (error) throw error;
+      const settings = Object.fromEntries((data || []).map(item => [item.key, item.value]));
+      if (settings.hero_title) {
+        const titleElement = document.getElementById('heroTitle');
+        titleElement.textContent = settings.hero_title;
+      }
+      if (settings.hero_subtitle) {
+        document.getElementById('heroSubtitle').textContent = settings.hero_subtitle;
+      }
+      if (settings.phone_number) {
+        PHONE = settings.phone_number;
+        document.getElementById('phoneDisplay').textContent = PHONE;
+        document.querySelectorAll('a[href^="tel:"]').forEach(link => {
+          link.href = `tel:${PHONE.replace(/[^+\d]/g, '')}`;
+        });
+      }
+      if (settings.whatsapp_number) {
+        WA_NUMBER = settings.whatsapp_number.replace(/\D/g, '');
+        document.querySelectorAll('a[href^="https://wa.me/"]').forEach(link => {
+          const text = link.href.includes('?text=')
+            ? link.href.slice(link.href.indexOf('?text='))
+            : '';
+          link.href = `https://wa.me/${WA_NUMBER}${text}`;
+        });
+      }
+      if (settings.tiktok_url) {
+        document.querySelectorAll('a[href*="tiktok.com"]').forEach(link => {
+          link.href = settings.tiktok_url;
+        });
+      }
+      if (settings.hero_background_path) {
+        const { data: image } = supabaseClient.storage
+          .from('gallery')
+          .getPublicUrl(settings.hero_background_path);
+        document.getElementById('heroSection').style.backgroundImage =
+          `linear-gradient(rgba(11,15,23,.72),rgba(11,15,23,.92)),url("${image.publicUrl}")`;
+        document.getElementById('heroSection').style.backgroundSize = 'cover';
+        document.getElementById('heroSection').style.backgroundPosition = 'center';
+      }
     }
 
     async function updateOwnerState(user) {
@@ -372,6 +478,10 @@
       const title = document.getElementById('workTitle').value.trim();
       const category = document.getElementById('workCategory').value;
       setModalError('uploadError', '');
+      if (!category || !categories.some(item => item.slug === category)) {
+        setModalError('uploadError', 'اختر تصنيفًا صالحًا قبل حفظ العمل.');
+        return;
+      }
       if (!isOwner) {
         setModalError('uploadError', 'سجّل الدخول بحساب المالك أولاً.');
         return;
@@ -446,6 +556,8 @@
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
         await updateOwnerState(data.session?.user ?? null);
+        await loadCategories();
+        await loadSiteSettings();
         await loadWorks();
         supabaseClient.auth.onAuthStateChange((_event, session) => {
           window.setTimeout(() => {

@@ -10,6 +10,22 @@ create table if not exists public.site_admins (
   user_id uuid primary key references auth.users (id) on delete cascade
 );
 
+create table if not exists public.gallery_categories (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  name text not null,
+  sort_order integer not null default 0,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.site_settings (
+  key text primary key,
+  value text not null
+);
+
+alter table public.gallery drop constraint if exists gallery_category_check;
+
 alter table public.gallery enable row level security;
 alter table public.site_admins enable row level security;
 
@@ -79,3 +95,76 @@ create policy "Only owner can delete gallery images"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'gallery' and (select public.is_site_admin()));
+
+alter table public.gallery_categories enable row level security;
+alter table public.site_settings enable row level security;
+
+grant select on public.gallery_categories to anon, authenticated;
+grant insert, update, delete on public.gallery_categories to authenticated;
+grant select on public.site_settings to anon, authenticated;
+grant insert, update, delete on public.site_settings to authenticated;
+
+drop policy if exists "Anyone can view categories" on public.gallery_categories;
+create policy "Anyone can view categories"
+  on public.gallery_categories for select
+  to anon, authenticated
+  using (active);
+
+drop policy if exists "Only owner can add categories" on public.gallery_categories;
+create policy "Only owner can add categories"
+  on public.gallery_categories for insert
+  to authenticated
+  with check ((select public.is_site_admin()));
+
+drop policy if exists "Only owner can update categories" on public.gallery_categories;
+create policy "Only owner can update categories"
+  on public.gallery_categories for update
+  to authenticated
+  using ((select public.is_site_admin()))
+  with check ((select public.is_site_admin()));
+
+drop policy if exists "Only owner can delete categories" on public.gallery_categories;
+create policy "Only owner can delete categories"
+  on public.gallery_categories for delete
+  to authenticated
+  using ((select public.is_site_admin()));
+
+drop policy if exists "Anyone can view site settings" on public.site_settings;
+create policy "Anyone can view site settings"
+  on public.site_settings for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Only owner can add site settings" on public.site_settings;
+create policy "Only owner can add site settings"
+  on public.site_settings for insert
+  to authenticated
+  with check ((select public.is_site_admin()));
+
+drop policy if exists "Only owner can update site settings" on public.site_settings;
+create policy "Only owner can update site settings"
+  on public.site_settings for update
+  to authenticated
+  using ((select public.is_site_admin()))
+  with check ((select public.is_site_admin()));
+
+drop policy if exists "Only owner can delete site settings" on public.site_settings;
+create policy "Only owner can delete site_settings"
+  on public.site_settings for delete
+  to authenticated
+  using ((select public.is_site_admin()));
+
+insert into public.gallery_categories (slug, name, sort_order)
+values
+  ('lighting', 'إنارة وأسقف', 1),
+  ('electrical', 'لوحات كهرباء', 2),
+  ('interior', 'تصاميم داخلية', 3)
+on conflict (slug) do update set name = excluded.name, sort_order = excluded.sort_order;
+
+alter table public.gallery drop constraint if exists gallery_category_fk;
+alter table public.gallery
+  add constraint gallery_category_fk
+  foreign key (category)
+  references public.gallery_categories (slug)
+  on update cascade
+  on delete restrict;
